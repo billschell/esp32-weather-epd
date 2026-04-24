@@ -124,7 +124,22 @@ void setup()
   unsigned long startTime = millis();
   Serial.begin(115200);
   delay(500); // give time for serial monitor to start
-  
+
+#ifdef SEEDSTUDIO_TRMNL
+  // On the XIAO ESP32-S3 with native USB CDC, entering deep sleep powers
+  // down the USB peripheral and drops the CDC endpoint. esptool's auto-
+  // bootloader handshake needs that endpoint alive, so once the firmware
+  // has slept, uploads fail. On any non-deep-sleep reset (power-on, RST
+  // button, crash) pause here long enough for a human to start an upload
+  // before the normal cycle runs and the device sleeps again. Timer wakes
+  // from deep sleep skip the delay so battery behavior is unchanged.
+  if (esp_reset_reason() != ESP_RST_DEEPSLEEP)
+  {
+    Serial.println("Upload window: 10s before normal boot...");
+    delay(10000);
+  }
+#endif
+
   #if DEBUG_LEVEL >= 1
   Serial.println("\n\nESP32 Weather EPD Starting Up...\n");
   printHeapUsage();

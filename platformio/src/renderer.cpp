@@ -337,8 +337,10 @@ void drawCurrentConditions(const owm_current_t &current,
 #ifndef DISP_BW_V1
   display.drawInvertedBitmap(0, 204 + (48 + 8) * 3,
                              air_filter_48x48, 48, 48, GxEPD_BLACK);
+#ifndef NO_INDOOR_SENSORS
   display.drawInvertedBitmap(0, 204 + (48 + 8) * 4,
                              house_thermometer_48x48, 48, 48, GxEPD_BLACK);
+#endif
 #endif
   display.drawInvertedBitmap(170, 204 + (48 + 8) * 0,
                              wi_sunset_48x48, 48, 48, GxEPD_BLACK);
@@ -349,8 +351,10 @@ void drawCurrentConditions(const owm_current_t &current,
 #ifndef DISP_BW_V1
   display.drawInvertedBitmap(170, 204 + (48 + 8) * 3,
                              visibility_icon_48x48, 48, 48, GxEPD_BLACK);
+#ifndef NO_INDOOR_SENSORS
   display.drawInvertedBitmap(170, 204 + (48 + 8) * 4,
                              house_humidity_48x48, 48, 48, GxEPD_BLACK);
+#endif
 #endif
 
   // current weather data labels
@@ -369,14 +373,18 @@ void drawCurrentConditions(const owm_current_t &current,
     air_quality_index_label = TXT_AIR_POLLUTION;
   }
   drawString(48, 204 + 10 + (48 + 8) * 3, air_quality_index_label, LEFT);
+#ifndef NO_INDOOR_SENSORS
   drawString(48, 204 + 10 + (48 + 8) * 4, TXT_INDOOR_TEMPERATURE, LEFT);
+#endif
 #endif
   drawString(170 + 48, 204 + 10 + (48 + 8) * 0, TXT_SUNSET, LEFT);
   drawString(170 + 48, 204 + 10 + (48 + 8) * 1, TXT_HUMIDITY, LEFT);
   drawString(170 + 48, 204 + 10 + (48 + 8) * 2, TXT_PRESSURE, LEFT);
 #ifndef DISP_BW_V1
   drawString(170 + 48, 204 + 10 + (48 + 8) * 3, TXT_VISIBILITY, LEFT);
+#ifndef NO_INDOOR_SENSORS
   drawString(170 + 48, 204 + 10 + (48 + 8) * 4, TXT_INDOOR_HUMIDITY, LEFT);
+#endif
 #endif
 
   // sunrise
@@ -523,6 +531,7 @@ void drawCurrentConditions(const owm_current_t &current,
     }
   }
 
+#ifndef NO_INDOOR_SENSORS
   // indoor temperature
   display.setFont(&FONT_12pt8b);
   if (!std::isnan(inTemp))
@@ -546,6 +555,7 @@ void drawCurrentConditions(const owm_current_t &current,
   dataStr += "\260";
 #endif
   drawString(48, 204 + 17 / 2 + (48 + 8) * 4 + 48 / 2, dataStr, LEFT);
+#endif // !NO_INDOOR_SENSORS
 #endif // defined(DISP_BW_V2) || defined(DISP_3C_B) || defined(DISP_7C_F)
 
   // sunset
@@ -648,6 +658,7 @@ void drawCurrentConditions(const owm_current_t &current,
   drawString(display.getCursorX(), 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2,
              unitStr, LEFT);
 
+#ifndef NO_INDOOR_SENSORS
   // indoor humidity
   display.setFont(&FONT_12pt8b);
   if (!std::isnan(inHumidity))
@@ -662,6 +673,12 @@ void drawCurrentConditions(const owm_current_t &current,
   display.setFont(&FONT_8pt8b);
   drawString(display.getCursorX(), 204 + 17 / 2 + (48 + 8) * 4 + 48 / 2,
              "%", LEFT);
+#endif // !NO_INDOOR_SENSORS
+#ifdef NO_INDOOR_SENSORS
+  // Daily summary (replaces indoor temp/humidity row)
+  display.setFont(&FONT_11pt8b);
+  drawMultiLnString(8, 443, today.summary, LEFT, 298, 3, 20);
+#endif
 #endif // defined(DISP_BW_V2) || defined(DISP_3C_B) || defined(DISP_7C_F)
   return;
 } // end drawCurrentConditions

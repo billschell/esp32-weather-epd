@@ -68,8 +68,10 @@ const uint8_t BME_ADDRESS = 0x76; // If sensor does not work, try 0x77
 #endif
 
 // WIFI
-const char *WIFI_SSID     = WIFI_SSID; // Set in .env file, passed as build flag to compiler
-const char *WIFI_PASSWORD = WIFI_PASSWORD;
+// ENV_* macros are injected by the sed loader in platformio.ini from .env.
+// A missing .env leaves them undefined and the compile fails loudly here.
+const char *WIFI_SSID     = ENV_WIFI_SSID;
+const char *WIFI_PASSWORD = ENV_WIFI_PASSWORD;
 const unsigned long WIFI_TIMEOUT = 10000; // ms, WiFi connection timeout.
 
 // HTTP
@@ -82,11 +84,9 @@ const unsigned HTTP_CLIENT_TCP_TIMEOUT = 10000; // ms
 
 // OPENWEATHERMAP API
 // OpenWeatherMap API key, https://openweathermap.org/
-const String OWM_APIKEY   = OWM_APIKEY; // Set in .env file
+const String OWM_APIKEY   = ENV_OWM_APIKEY;
 const String OWM_ENDPOINT = "api.openweathermap.org";
-// OpenWeatherMap One Call 2.5 API is deprecated for all new free users
-// (accounts created after Summer 2022).
-//
+
 // Please note, that One Call API 3.0 is included in the "One Call by Call"
 // subscription only. This separate subscription includes 1,000 calls/day for
 // free and allows you to pay only for the number of API calls made to this
@@ -106,11 +106,11 @@ const String OWM_ONECALL_VERSION = "3.0";
 
 
 // Latitude and Longitude for Somerset Airport
-const String LAT = LAT;
-const String LON = LON;
+const String LAT = ENV_LAT;
+const String LON = ENV_LON;
 
 // City name that will be shown in the top-right corner of the display.
-const String CITY_STRING = CITY_STRING; // Set in .env file
+const String CITY_STRING = ENV_CITY_STRING;
 
 
 // TIME

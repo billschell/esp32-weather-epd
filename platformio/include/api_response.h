@@ -144,6 +144,7 @@ typedef struct owm_daily
   float   pop;              // Probability of precipitation. The values of the parameter vary between 0 and 1, where 0 is equal to 0%, 1 is equal to 100%
   float   rain;             // (where available) Precipitation volume, mm
   float   snow;             // (where available) Snow volume, mm
+  String  summary;          // Human-readable description of the weather conditions for the day
   owm_weather_t         weather;
 } owm_daily_t;
 

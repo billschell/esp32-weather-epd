@@ -170,6 +170,7 @@ DeserializationError deserializeOneCall(WiFiClient &json,
     r.daily[i].pop        = daily["pop"]       .as<float>();
     r.daily[i].rain       = daily["rain"]      .as<float>();
     r.daily[i].snow       = daily["snow"]      .as<float>();
+    r.daily[i].summary    = daily["summary"]   .as<const char *>();
     JsonObject daily_weather = daily["weather"][0];
     r.daily[i].weather.id          = daily_weather["id"]         .as<int>();
     r.daily[i].weather.main        = daily_weather["main"]       .as<const char *>();
