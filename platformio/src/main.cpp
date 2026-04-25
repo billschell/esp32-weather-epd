@@ -16,8 +16,10 @@
  */
 
 #include <Arduino.h>
-#include <Adafruit_BME280.h>
-#include <Adafruit_Sensor.h>
+#if !SEEDSTUDIO_TRMNL
+  #include <Adafruit_BME280.h>
+  #include <Adafruit_Sensor.h>
+#endif
 #include <Preferences.h>
 #include <time.h>
 #include <WiFi.h>
