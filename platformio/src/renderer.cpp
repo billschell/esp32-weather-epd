@@ -19,6 +19,8 @@
 #include "_strftime.h"
 #include "renderer.h"
 #include "api_response.h"
+#include "board/Board.h"
+#include "board/BoardFactory.h"
 #include "config.h"
 #include "conversions.h"
 #include "display_utils.h"
@@ -224,10 +226,7 @@ void drawMultiLnString(int16_t x, int16_t y, const String &text,
  */
 void initDisplay()
 {
-#if !SEEDSTUDIO_TRMNL
-  pinMode(PIN_EPD_PWR, OUTPUT);
-  digitalWrite(PIN_EPD_PWR, HIGH);
-#endif
+  BoardFactory::instance().powerOnDisplay();
 #ifdef DRIVER_WAVESHARE
   display.init(115200, true, 2, false);
   // remap spi for waveshare
@@ -676,8 +675,10 @@ void drawCurrentConditions(const owm_current_t &current,
 #endif // !NO_INDOOR_SENSORS
 #ifdef NO_INDOOR_SENSORS
   // Daily summary (replaces indoor temp/humidity row)
-  display.setFont(&FONT_11pt8b);
-  drawMultiLnString(8, 443, today.summary, LEFT, 298, 3, 20);
+//   display.setFont(&FONT_11pt8b);
+ display.setFont(&FONT_10pt8b);
+
+  drawMultiLnString(8, 438, today.summary, LEFT, 298, 3, 20);
 #endif
 #endif // defined(DISP_BW_V2) || defined(DISP_3C_B) || defined(DISP_7C_F)
   return;

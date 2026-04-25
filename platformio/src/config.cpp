@@ -18,54 +18,9 @@
 #include <Arduino.h>
 #include "config.h"
 
-// PINS
-#ifdef SEEDSTUDIO_TRMNL
-// Seeed Studio XIAO ESP32-S3 with ePaper Display Board EE04
-const uint8_t PIN_BAT_ADC  = A0;   // Xiao ESP32-S3 - Battery voltage
-const uint8_t PIN_BAT_ADC_ENABLE = 6;   // enables battery voltage reading when set HIGH
-const float_t BATTERY_CALIBRATION_FACTOR = 1.4; // Multimeter derived factor to calibrate battery voltage readings
-
-// Pins for E-Paper Display (integrated on EE04 board)
-const uint8_t PIN_EPD_BUSY = 4;   // D3
-const uint8_t PIN_EPD_CS   = 44;  // D7
-const uint8_t PIN_EPD_RST  = 38;  // D11
-const uint8_t PIN_EPD_DC   = 10;  // D16
-const uint8_t PIN_EPD_SCK  = 8;   // D8
-const uint8_t PIN_EPD_MISO = 10;  // D9 (part of SPI but not used by display)
-const uint8_t PIN_EPD_MOSI = 11;  // D10
-const uint8_t PIN_EPD_PWR  = -1;  // Not used on EE04
-
-// Placeholder values required to satisfy extern declarations in config.h
-const uint8_t PIN_BME_SDA  = 5;   // unused - no BME280 on EE04
-const uint8_t PIN_BME_SCL  = 5;   // unused - no BME280 on EE04 
-const uint8_t PIN_BME_PWR  = -1;  // unused
-const uint8_t BME_ADDRESS  = 0x76; // unused
-#else
-// FireBeetle 2 ESP32-E microcontroller board
-// The configuration below is intended for use with the project's official 
-// wiring diagrams using the FireBeetle 2 ESP32-E microcontroller board.
-//
-// Note: LED_BUILTIN pin will be disabled to reduce power draw.  Refer to your
-//       board's pinout to ensure you avoid using a pin with this shared 
-//       functionality.
-//
-// ADC pin used to measure battery voltage
-const uint8_t PIN_BAT_ADC  = A2; // A0 for micro-usb firebeetle
-// Pins for E-Paper Driver Board
-const uint8_t PIN_EPD_BUSY = 14; // 5 for micro-usb firebeetle
-const uint8_t PIN_EPD_CS   = 13;
-const uint8_t PIN_EPD_RST  = 21;
-const uint8_t PIN_EPD_DC   = 22;
-const uint8_t PIN_EPD_SCK  = 18;
-const uint8_t PIN_EPD_MISO = 19; // 19 Master-In Slave-Out not used, as no data from display
-const uint8_t PIN_EPD_MOSI = 23;
-const uint8_t PIN_EPD_PWR  = 26; // Irrelevant if directly connected to 3.3V
-// I2C Pins used for BME280
-const uint8_t PIN_BME_SDA = 17;
-const uint8_t PIN_BME_SCL = 16;
-const uint8_t PIN_BME_PWR =  4;   // Irrelevant if directly connected to 3.3V
-const uint8_t BME_ADDRESS = 0x76; // If sensor does not work, try 0x77
-#endif
+// Pin definitions live in src/board/{XiaoS3,Firebeetle}Board.cpp — only
+// the source file for the active board is compiled into each env's binary
+// (see build_src_filter in platformio.ini).
 
 // WIFI
 // ENV_* macros are injected by the sed loader in platformio.ini from .env.

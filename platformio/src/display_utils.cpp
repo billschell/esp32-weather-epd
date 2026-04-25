@@ -18,14 +18,14 @@
 #include <cmath>
 #include <vector>
 #include <Arduino.h>
-#include <driver/adc.h>
-#include <esp_adc_cal.h>
 
 #include <aqi.h>
 
 #include "_locale.h"
 #include "_strftime.h"
 #include "api_response.h"
+#include "board/Board.h"
+#include "board/BoardFactory.h"
 #include "config.h"
 #include "display_utils.h"
 
@@ -39,70 +39,13 @@
 
 
 /* Returns battery voltage in millivolts (mv).
+ * Delegates to the active board; ADC paths and calibration differ wildly
+ * between the Xiao S3 (analogReadMilliVolts + enable pin) and the
+ * Firebeetle (eFuse-calibrated ESP-IDF ADC API).
  */
 uint32_t readBatteryVoltage()
 {
-#ifdef SEEDSTUDIO_TRMNL
-  // EE04 battery voltage reading
-  analogReadResolution(12);
-  pinMode(PIN_BAT_ADC, INPUT);
-  pinMode(PIN_BAT_ADC_ENABLE, OUTPUT);
-  digitalWrite(PIN_BAT_ADC_ENABLE, HIGH);
-
-  // Read 10 times, or until we get a non-zero reading, whichever comes first.
-  int adc_val;
-  for (int i = 0; i < 10; i++) {
-    adc_val = analogReadMilliVolts(PIN_BAT_ADC);
-    if (adc_val > 0) 
-      break;
-    delay(2);
-  }
-  digitalWrite(PIN_BAT_ADC_ENABLE, LOW);  // Disable ADC after reading
-  uint32_t batteryVoltage = adc_val * 2; // voltage divider is 2:1, so multiply by 2 to get actual voltage  
-  
-#if DEBUG_LEVEL >= 1
-  Serial.printf("[debug] XIAO ESP32-S3 ADC raw: %d, Battery voltage: %d mV\r\n", adc_val, batteryVoltage);
-#endif
-  return batteryVoltage;
-
-#else
-  // FireBeetle ESP32-E battery voltage reading
-  esp_adc_cal_characteristics_t adc_chars;
-  // __attribute__((unused)) disables compiler warnings about this variable
-  // being unused (Clang, GCC) which is the case when DEBUG_LEVEL == 0.
-  esp_adc_cal_value_t val_type __attribute__((unused));
-  adc_power_acquire();
-  uint16_t adc_val = analogRead(PIN_BAT_ADC);
-  adc_power_release();
-
-  // We will use the eFuse ADC calibration bits, to get accurate voltage
-  // readings. The DFRobot FireBeetle Esp32-E V1.0's ADC is 12 bit, and uses
-  // 11db attenuation, which gives it a measurable input voltage range of 150mV
-  // to 2450mV.
-  val_type = esp_adc_cal_characterize(ADC_UNIT_1, ADC_ATTEN_11db,
-                                      ADC_WIDTH_BIT_12, 1100, &adc_chars);
-
-#if DEBUG_LEVEL >= 1
-  if (val_type == ESP_ADC_CAL_VAL_EFUSE_VREF)
-  {
-    Serial.println("[debug] ADC Cal eFuse Vref");
-  }
-  else if (val_type == ESP_ADC_CAL_VAL_EFUSE_TP)
-  {
-    Serial.println("[debug] ADC Cal Two Point");
-  }
-  else
-  {
-    Serial.println("[debug] ADC Cal Default");
-  }
-#endif
-
-  uint32_t batteryVoltage = esp_adc_cal_raw_to_voltage(adc_val, &adc_chars);
-  // DFRobot FireBeetle Esp32-E V1.0 voltage divider (1M+1M), so readings are
-  // multiplied by 2.
-  batteryVoltage *= 2;
-  return batteryVoltage;
-#endif
+  return BoardFactory::instance().readBatteryVoltage();
 } // end readBatteryVoltage
 
 /* Returns battery percentage, rounded to the nearest integer.
