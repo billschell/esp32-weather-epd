@@ -1,116 +1,10 @@
-/* Display helper utilities for esp32-weather-epd.
- * Copyright (C) 2022-2024  Luke Marzen
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
+#include "icon_selectors.h"
 
-#include <cmath>
-#include <vector>
-#include <Arduino.h>
-
-#include <aqi.h>
-
-#include "_locale.h"
-#include "_strftime.h"
-#include "api_response.h"
-#include "board/Board.h"
-#include "board/BoardFactory.h"
-#include "config.h"
-#include "config/Config.h"
-#include "display_utils.h"
-
-// icon header files
+#include "config.h"            // WIND_ICONS_* macros, WIND_INDICATOR_*
 #include "icons/icons_16x16.h"
 #include "icons/icons_24x24.h"
-#include "icons/icons_32x32.h"
-#include "icons/icons_48x48.h"
 #include "icons/icons_64x64.h"
 #include "icons/icons_196x196.h"
-
-
-/* Returns battery voltage in millivolts (mv).
- * Delegates to the active board; ADC paths and calibration differ wildly
- * between the Xiao S3 (analogReadMilliVolts + enable pin) and the
- * Firebeetle (eFuse-calibrated ESP-IDF ADC API).
- */
-uint32_t readBatteryVoltage()
-{
-  return BoardFactory::instance().readBatteryVoltage();
-} // end readBatteryVoltage
-
-/* Returns battery percentage, rounded to the nearest integer.
- * Takes a voltage in millivolts and uses a sigmoidal approximation to find an
- * approximation of the battery life percentage remaining.
- * 
- * This function contains LGPLv3 code from 
- * <https://github.com/rlogiacco/BatterySense>.
- * 
- * Symmetric sigmoidal approximation
- * <https://www.desmos.com/calculator/7m9lu26vpy>
- *
- * c - c / (1 + k*x/v)^3
- */
-uint32_t calcBatPercent(uint32_t v, uint32_t minv, uint32_t maxv)
-{
-  // slow
-  //uint32_t p = 110 - (110 / (1 + pow(1.468 * (v - minv)/(maxv - minv), 6)));
-
-  // steep
-  //uint32_t p = 102 - (102 / (1 + pow(1.621 * (v - minv)/(maxv - minv), 8.1)));
-
-  // normal
-  uint32_t p = 105 - (105 / (1 + pow(1.724 * (v - minv)/(maxv - minv), 5.5)));
-  return p >= 100 ? 100 : p;
-} // end calcBatPercent
-
-/* Returns 24x24 bitmap incidcating battery status.
- */
-const uint8_t *getBatBitmap24(uint32_t batPercent)
-{
-  if (batPercent >= 93)
-  {
-    return battery_full_90deg_24x24;
-  }
-  else if (batPercent >= 79)
-  {
-    return battery_6_bar_90deg_24x24;
-  }
-  else if (batPercent >= 65)
-  {
-    return battery_5_bar_90deg_24x24;
-  }
-  else if (batPercent >= 50)
-  {
-    return battery_4_bar_90deg_24x24;
-  }
-  else if (batPercent >= 36)
-  {
-    return battery_3_bar_90deg_24x24;
-  }
-  else if (batPercent >= 22)
-  {
-    return battery_2_bar_90deg_24x24;
-  }
-  else if (batPercent >= 8)
-  {
-    return battery_1_bar_90deg_24x24;
-  }
-  else
-  {  // batPercent < 8
-    return battery_0_bar_90deg_24x24;
-  }
-} // end getBatBitmap24
 
 // Moved out of display_utils.cpp:
 //   text_utils  : getDateStr, getRefreshTimeStr, toTitleCase, truncateExtraAlertInfo
@@ -907,19 +801,3 @@ const uint8_t *getWindBitmap24(int windDeg)
 
   return wind_direction_icon_arr[arr_offset];
 } // end getWindBitmap24
-
-// getCompassPointNotation, getHttpResponsePhrase, getWifiStatusPhrase
-// moved to src/render/descriptors.cpp.
-
-/* This function sets the builtin LED to LOW and disables it even during deep
- * sleep.
- */
-void disableBuiltinLED()
-{
-  return;
-  pinMode(LED_BUILTIN, OUTPUT);
-  digitalWrite(LED_BUILTIN, LOW);
-  gpio_hold_en(static_cast<gpio_num_t>(LED_BUILTIN));
-  gpio_deep_sleep_hold_en();
-  return;
-} // end disableBuiltinLED
