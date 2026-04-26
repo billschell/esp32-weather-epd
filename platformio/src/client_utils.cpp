@@ -36,6 +36,7 @@
 #include "aqi.h"
 #include "client_utils.h"
 #include "config.h"
+#include "config/Config.h"
 #include "display_utils.h"
 #include "renderer.h"
 #ifndef USE_HTTP
@@ -56,12 +57,12 @@
  */
 wl_status_t startWiFi(int &wifiRSSI)
 {
+  const Config& cfg = Config::instance();
   WiFi.mode(WIFI_STA);
-  Serial.printf("%s '%s'", TXT_CONNECTING_TO, WIFI_SSID);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.printf("%s '%s'", TXT_CONNECTING_TO, cfg.wifiSsid());
+  WiFi.begin(cfg.wifiSsid(), cfg.wifiPassword());
 
-  // timeout if WiFi does not connect in WIFI_TIMEOUT ms from now
-  unsigned long timeout = millis() + WIFI_TIMEOUT;
+  unsigned long timeout = millis() + cfg.wifiTimeoutMs();
   wl_status_t connection_status = WiFi.status();
 
   while ((connection_status != WL_CONNECTED) && (millis() < timeout))
@@ -80,7 +81,7 @@ wl_status_t startWiFi(int &wifiRSSI)
   }
   else
   {
-    Serial.printf("%s '%s'\n", TXT_COULD_NOT_CONNECT_TO, WIFI_SSID);
+    Serial.printf("%s '%s'\n", TXT_COULD_NOT_CONNECT_TO, cfg.wifiSsid());
   }
   return connection_status;
 } // startWiFi
@@ -119,7 +120,7 @@ bool printLocalTime(tm *timeInfo)
 bool waitForSNTPSync(tm *timeInfo)
 {
   // Wait for SNTP synchronization to complete
-  unsigned long timeout = millis() + NTP_TIMEOUT;
+  unsigned long timeout = millis() + Config::instance().ntpTimeoutMs();
   if ((sntp_get_sync_status() == SNTP_SYNC_STATUS_RESET)
       && (millis() < timeout))
   {
@@ -148,11 +149,12 @@ bool waitForSNTPSync(tm *timeInfo)
   int getOWMonecall(WiFiClientSecure &client, owm_resp_onecall_t &r)
 #endif
 {
+  const Config& cfg = Config::instance();
   int attempts = 0;
   bool rxSuccess = false;
   DeserializationError jsonErr = {};
-  String uri = "/data/" + OWM_ONECALL_VERSION
-               + "/onecall?lat=" + LAT + "&lon=" + LON + "&lang=" + OWM_LANG
+  String uri = "/data/" + cfg.owmOnecallVersion()
+               + "/onecall?lat=" + cfg.lat() + "&lon=" + cfg.lon() + "&lang=" + OWM_LANG
                + "&units=standard&exclude=minutely";
 #if !DISPLAY_ALERTS
   // exclude alerts
@@ -161,9 +163,9 @@ bool waitForSNTPSync(tm *timeInfo)
 
   // This string is printed to terminal to help with debugging. The API key is
   // censored to reduce the risk of users exposing their key.
-  String sanitizedUri = OWM_ENDPOINT + uri + "&appid={API key}";
+  String sanitizedUri = cfg.owmEndpoint() + uri + "&appid={API key}";
 
-  uri += "&appid=" + OWM_APIKEY;
+  uri += "&appid=" + cfg.owmApiKey();
 
   Serial.print(TXT_ATTEMPTING_HTTP_REQ);
   Serial.println(": " + sanitizedUri);
@@ -178,9 +180,9 @@ bool waitForSNTPSync(tm *timeInfo)
     }
 
     HTTPClient http;
-    http.setConnectTimeout(HTTP_CLIENT_TCP_TIMEOUT); // default 5000ms
-    http.setTimeout(HTTP_CLIENT_TCP_TIMEOUT); // default 5000ms
-    http.begin(client, OWM_ENDPOINT, OWM_PORT, uri);
+    http.setConnectTimeout(cfg.httpClientTcpTimeoutMs()); // default 5000ms
+    http.setTimeout(cfg.httpClientTcpTimeoutMs()); // default 5000ms
+    http.begin(client, cfg.owmEndpoint(), OWM_PORT, uri);
     httpResponse = http.GET();
     if (httpResponse == HTTP_CODE_OK)
     {
@@ -214,6 +216,7 @@ bool waitForSNTPSync(tm *timeInfo)
   int getOWMairpollution(WiFiClientSecure &client, owm_resp_air_pollution_t &r)
 #endif
 {
+  const Config& cfg = Config::instance();
   int attempts = 0;
   bool rxSuccess = false;
   DeserializationError jsonErr = {};
@@ -228,13 +231,13 @@ bool waitForSNTPSync(tm *timeInfo)
   char startStr[22];
   sprintf(endStr, "%lld", end);
   sprintf(startStr, "%lld", start);
-  String uri = "/data/2.5/air_pollution/history?lat=" + LAT + "&lon=" + LON
+  String uri = "/data/2.5/air_pollution/history?lat=" + cfg.lat() + "&lon=" + cfg.lon()
                + "&start=" + startStr + "&end=" + endStr
-               + "&appid=" + OWM_APIKEY;
+               + "&appid=" + cfg.owmApiKey();
   // This string is printed to terminal to help with debugging. The API key is
   // censored to reduce the risk of users exposing their key.
-  String sanitizedUri = OWM_ENDPOINT +
-               "/data/2.5/air_pollution/history?lat=" + LAT + "&lon=" + LON
+  String sanitizedUri = cfg.owmEndpoint() +
+               "/data/2.5/air_pollution/history?lat=" + cfg.lat() + "&lon=" + cfg.lon()
                + "&start=" + startStr + "&end=" + endStr
                + "&appid={API key}";
 
@@ -251,9 +254,9 @@ bool waitForSNTPSync(tm *timeInfo)
     }
 
     HTTPClient http;
-    http.setConnectTimeout(HTTP_CLIENT_TCP_TIMEOUT); // default 5000ms
-    http.setTimeout(HTTP_CLIENT_TCP_TIMEOUT); // default 5000ms
-    http.begin(client, OWM_ENDPOINT, OWM_PORT, uri);
+    http.setConnectTimeout(cfg.httpClientTcpTimeoutMs()); // default 5000ms
+    http.setTimeout(cfg.httpClientTcpTimeoutMs()); // default 5000ms
+    http.begin(client, cfg.owmEndpoint(), OWM_PORT, uri);
     httpResponse = http.GET();
     if (httpResponse == HTTP_CODE_OK)
     {

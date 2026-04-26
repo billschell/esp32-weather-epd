@@ -27,6 +27,7 @@
 #include "board/Board.h"
 #include "board/BoardFactory.h"
 #include "config.h"
+#include "config/Config.h"
 #include "display_utils.h"
 
 // icon header files
@@ -116,7 +117,7 @@ const uint8_t *getBatBitmap24(uint32_t batPercent)
 void getDateStr(String &s, tm *timeInfo)
 {
   char buf[48] = {};
-  _strftime(buf, sizeof(buf), DATE_FORMAT, timeInfo);
+  _strftime(buf, sizeof(buf), Config::instance().dateFormat(), timeInfo);
   s = buf;
 
   // remove double spaces. %e will add an extra space, ie. " 1" instead of "1"
@@ -135,7 +136,7 @@ void getRefreshTimeStr(String &s, bool timeSuccess, tm *timeInfo)
   }
 
   char buf[48] = {};
-  _strftime(buf, sizeof(buf), REFRESH_TIME_FORMAT, timeInfo);
+  _strftime(buf, sizeof(buf), Config::instance().refreshTimeFormat(), timeInfo);
   s = buf;
 
   // remove double spaces.

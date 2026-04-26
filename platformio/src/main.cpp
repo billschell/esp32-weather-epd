@@ -35,6 +35,7 @@
 #include "board/BoardFactory.h"
 #include "client_utils.h"
 #include "config.h"
+#include "config/Config.h"
 #include "display_utils.h"
 #include "icons/icons_196x196.h"
 #include "renderer.h"
@@ -56,6 +57,11 @@ Preferences prefs;
  */
 void beginDeepSleep(unsigned long &startTime, tm *timeInfo)
 {
+  const Config& cfg = Config::instance();
+  const int  bedTime  = cfg.bedTime();
+  const int  wakeTime = cfg.wakeTime();
+  const long sleepDurationMin = cfg.sleepDurationMin();
+
   if (!getLocalTime(timeInfo))
   {
     Serial.println(TXT_REFERENCING_OLDER_TIME_NOTICE);
@@ -72,30 +78,30 @@ void beginDeepSleep(unsigned long &startTime, tm *timeInfo)
     extraHoursUntilWake += 1;
   }
 
-  if (BED_TIME < WAKE_TIME && curHour >= BED_TIME && curHour < WAKE_TIME)
+  if (bedTime < wakeTime && curHour >= bedTime && curHour < wakeTime)
   { // 0              B   v  W  24
     // |--------------zzzzZzz---|
-    extraHoursUntilWake += WAKE_TIME - curHour;
+    extraHoursUntilWake += wakeTime - curHour;
   }
-  else if (BED_TIME > WAKE_TIME && curHour < WAKE_TIME)
+  else if (bedTime > wakeTime && curHour < wakeTime)
   { // 0 v W               B    24
     // |zZz----------------zzzzz|
-    extraHoursUntilWake += WAKE_TIME - curHour;
+    extraHoursUntilWake += wakeTime - curHour;
   }
-  else if (BED_TIME > WAKE_TIME && curHour >= BED_TIME)
+  else if (bedTime > wakeTime && curHour >= bedTime)
   { // 0   W               B  v 24
     // |zzz----------------zzzZz|
-    extraHoursUntilWake += WAKE_TIME - (curHour - 24);
+    extraHoursUntilWake += wakeTime - (curHour - 24);
   }
-  else // This feature is disabled (BED_TIME == WAKE_TIME)
-  {    // OR it is not past BED_TIME
+  else // disabled (bedTime == wakeTime) OR not past bedTime
+  {
     extraHoursUntilWake = 0;
   }
 
   if (extraHoursUntilWake == 0)
-  { // align wake time to nearest multiple of SLEEP_DURATION
-    sleepDuration = SLEEP_DURATION * 60ULL
-                    - ((timeInfo->tm_min % SLEEP_DURATION) * 60ULL
+  { // align wake time to nearest multiple of sleepDurationMin
+    sleepDuration = sleepDurationMin * 60ULL
+                    - ((timeInfo->tm_min % sleepDurationMin) * 60ULL
                         + timeInfo->tm_sec);
   }
   else
@@ -107,7 +113,7 @@ void beginDeepSleep(unsigned long &startTime, tm *timeInfo)
   // if we are within 2 minutes of the next alignment.
   if (sleepDuration <= 120ULL)
   {
-    sleepDuration += SLEEP_DURATION * 60ULL;
+    sleepDuration += sleepDurationMin * 60ULL;
   }
 
   // add extra delay to compensate for esp32's with fast RTCs.
@@ -136,6 +142,8 @@ void setup()
   Board& board = BoardFactory::instance();
   board.prepareForUpload();
 
+  const Config& cfg = Config::instance();
+
   #if DEBUG_LEVEL >= 1
   Serial.println("\n\nESP32 Weather EPD Starting Up...\n");
   printHeapUsage();
@@ -162,7 +170,7 @@ void setup()
   bool lowBat = prefs.getBool("lowBat", false);
 
   // low battery, deep sleep now
-  if (batteryVoltage <= LOW_BATTERY_VOLTAGE)
+  if (batteryVoltage <= cfg.lowBatteryVoltage())
   {
     if (lowBat == false)
     { // battery is now low for the first time
@@ -176,28 +184,28 @@ void setup()
       powerOffDisplay();
     }
 
-    if (batteryVoltage <= CRIT_LOW_BATTERY_VOLTAGE)
+    if (batteryVoltage <= cfg.critLowBatteryVoltage())
     { // critically low battery
       // don't set esp_sleep_enable_timer_wakeup();
       // We won't wake up again until someone manually presses the RST button.
       Serial.println(TXT_CRIT_LOW_BATTERY_VOLTAGE);
       Serial.println(TXT_HIBERNATING_INDEFINITELY_NOTICE);
     }
-    else if (batteryVoltage <= VERY_LOW_BATTERY_VOLTAGE)
+    else if (batteryVoltage <= cfg.veryLowBatteryVoltage())
     { // very low battery
-      esp_sleep_enable_timer_wakeup(VERY_LOW_BATTERY_SLEEP_INTERVAL
+      esp_sleep_enable_timer_wakeup(cfg.veryLowBatterySleepIntervalMin()
                                     * 60ULL * 1000000ULL);
       Serial.println(TXT_VERY_LOW_BATTERY_VOLTAGE);
       Serial.print(TXT_ENTERING_DEEP_SLEEP_FOR);
-      Serial.println(" " + String(VERY_LOW_BATTERY_SLEEP_INTERVAL) + "min");
+      Serial.println(" " + String(cfg.veryLowBatterySleepIntervalMin()) + "min");
     }
     else
     { // low battery
-      esp_sleep_enable_timer_wakeup(LOW_BATTERY_SLEEP_INTERVAL
+      esp_sleep_enable_timer_wakeup(cfg.lowBatterySleepIntervalMin()
                                     * 60ULL * 1000000ULL);
       Serial.println(TXT_LOW_BATTERY_VOLTAGE);
       Serial.print(TXT_ENTERING_DEEP_SLEEP_FOR);
-      Serial.println(" " + String(LOW_BATTERY_SLEEP_INTERVAL) + "min");
+      Serial.println(" " + String(cfg.lowBatterySleepIntervalMin()) + "min");
     }
     esp_deep_sleep_start();
   }
@@ -251,7 +259,7 @@ void setup()
   #endif
 
   // TIME SYNCHRONIZATION
-  configTzTime(TIMEZONE, NTP_SERVER_1, NTP_SERVER_2);
+  configTzTime(cfg.timezone(), cfg.ntpServer1(), cfg.ntpServer2());
   bool timeConfigured = waitForSNTPSync(&timeInfo);
   if (!timeConfigured)
   {
@@ -293,7 +301,7 @@ void setup()
   if (rxStatus != HTTP_CODE_OK)
   {
     killWiFi();
-    statusStr = "One Call " + OWM_ONECALL_VERSION + " API";
+    statusStr = "One Call " + cfg.owmOnecallVersion() + " API";
     tmpStr = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
     initDisplay();
     do
@@ -380,10 +388,10 @@ void setup()
     drawCurrentConditions(owm_onecall.current, owm_onecall.daily[0],
                           owm_air_pollution, inTemp, inHumidity);
     drawForecast(owm_onecall.daily, timeInfo);
-    drawLocationDate(CITY_STRING, dateStr);
+    drawLocationDate(cfg.cityString(), dateStr);
     drawOutlookGraph(owm_onecall.hourly, timeInfo);
 #if DISPLAY_ALERTS
-    drawAlerts(owm_onecall.alerts, CITY_STRING, dateStr);
+    drawAlerts(owm_onecall.alerts, cfg.cityString(), dateStr);
 #endif
     drawStatusBar(statusStr, refreshTimeStr, wifiRSSI, batteryVoltage);
   } while (display.nextPage());

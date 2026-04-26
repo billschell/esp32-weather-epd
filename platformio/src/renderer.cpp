@@ -22,6 +22,7 @@
 #include "board/Board.h"
 #include "board/BoardFactory.h"
 #include "config.h"
+#include "config/Config.h"
 #include "conversions.h"
 #include "display_utils.h"
 
@@ -391,7 +392,7 @@ void drawCurrentConditions(const owm_current_t &current,
   char timeBuffer[12] = {}; // big enough to accommodate "hh:mm:ss am"
   time_t ts = current.sunrise;
   tm *timeInfo = localtime(&ts);
-  _strftime(timeBuffer, sizeof(timeBuffer), TIME_FORMAT, timeInfo);
+  _strftime(timeBuffer, sizeof(timeBuffer), Config::instance().timeFormat(), timeInfo);
   drawString(48, 204 + 17 / 2 + (48 + 8) * 0 + 48 / 2, timeBuffer, LEFT);
 
   // wind
@@ -561,7 +562,7 @@ void drawCurrentConditions(const owm_current_t &current,
   memset(timeBuffer, '\0', sizeof(timeBuffer));
   ts = current.sunset;
   timeInfo = localtime(&ts);
-  _strftime(timeBuffer, sizeof(timeBuffer), TIME_FORMAT, timeInfo);
+  _strftime(timeBuffer, sizeof(timeBuffer), Config::instance().timeFormat(), timeInfo);
   drawString(170 + 48, 204 + 17 / 2 + (48 + 8) * 0 + 48 / 2, timeBuffer, LEFT);
 
   // humidity
@@ -945,7 +946,7 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
 #endif
   int yTempMajorTicks = 5;
   float newTemp = 0;
-  for (int i = 1; i < HOURLY_GRAPH_MAX; ++i)
+  for (int i = 1; i < Config::instance().hourlyGraphMax(); ++i)
   {
 #ifdef UNITS_TEMP_KELVIN
     newTemp = hourly[i].temp;
@@ -1114,11 +1115,11 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
   }
 
   int xMaxTicks = 8;
-  int hourInterval = static_cast<int>(ceil(HOURLY_GRAPH_MAX
+  int hourInterval = static_cast<int>(ceil(Config::instance().hourlyGraphMax()
                                            / static_cast<float>(xMaxTicks)));
-  float xInterval = (xPos1 - xPos0 - 1) / static_cast<float>(HOURLY_GRAPH_MAX);
+  float xInterval = (xPos1 - xPos0 - 1) / static_cast<float>(Config::instance().hourlyGraphMax());
   display.setFont(&FONT_8pt8b);
-  for (int i = 0; i < HOURLY_GRAPH_MAX; ++i)
+  for (int i = 0; i < Config::instance().hourlyGraphMax(); ++i)
   {
     int xTick = static_cast<int>(xPos0 + (i * xInterval));
     int x0_t, x1_t, y0_t, y1_t;
@@ -1198,25 +1199,25 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
       char timeBuffer[12] = {}; // big enough to accommodate "hh:mm:ss am"
       time_t ts = hourly[i].dt;
       tm *timeInfo = localtime(&ts);
-      _strftime(timeBuffer, sizeof(timeBuffer), HOUR_FORMAT, timeInfo);
+      _strftime(timeBuffer, sizeof(timeBuffer), Config::instance().hourFormat(), timeInfo);
       drawString(xTick, yPos1 + 1 + 12 + 4 + 3, timeBuffer, CENTER);
     }
 
   }
 
   // draw the last tick mark
-  if ((HOURLY_GRAPH_MAX % hourInterval) == 0)
+  if ((Config::instance().hourlyGraphMax() % hourInterval) == 0)
   {
     int xTick = static_cast<int>(
-                std::round(xPos0 + (HOURLY_GRAPH_MAX * xInterval)));
+                std::round(xPos0 + (Config::instance().hourlyGraphMax() * xInterval)));
     // draw x tick marks
     display.drawLine(xTick    , yPos1 + 1, xTick    , yPos1 + 4, GxEPD_BLACK);
     display.drawLine(xTick + 1, yPos1 + 1, xTick + 1, yPos1 + 4, GxEPD_BLACK);
     // draw x axis labels
     char timeBuffer[12] = {}; // big enough to accommodate "hh:mm:ss am"
-    time_t ts = hourly[HOURLY_GRAPH_MAX - 1].dt + 3600;
+    time_t ts = hourly[Config::instance().hourlyGraphMax() - 1].dt + 3600;
     tm *timeInfo = localtime(&ts);
-    _strftime(timeBuffer, sizeof(timeBuffer), HOUR_FORMAT, timeInfo);
+    _strftime(timeBuffer, sizeof(timeBuffer), Config::instance().hourFormat(), timeInfo);
     drawString(xTick, yPos1 + 1 + 12 + 4 + 3, timeBuffer, CENTER);
   }
 
@@ -1238,10 +1239,10 @@ void drawStatusBar(const String &statusStr, const String &refreshTimeStr,
 #if BATTERY_MONITORING
   // battery
   uint32_t batPercent = calcBatPercent(batVoltage,
-                                       CRIT_LOW_BATTERY_VOLTAGE,
-                                       MAX_BATTERY_VOLTAGE);
+                                       Config::instance().critLowBatteryVoltage(),
+                                       Config::instance().maxBatteryVoltage());
 #if defined(DISP_3C_B) || defined(DISP_7C_F)
-  if (batVoltage < WARN_BATTERY_VOLTAGE)
+  if (batVoltage < Config::instance().warnBatteryVoltage())
   {
     dataColor = ACCENT_COLOR;
   }

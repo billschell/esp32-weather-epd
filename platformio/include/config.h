@@ -217,7 +217,8 @@
 //   FreeSans font, but this project supports the ability to modularly swap
 //   fonts. Using a font other than FreeSans may result in undesired spacing or
 //   other artifacts.
-#define FONT_HEADER "fonts/FreeSans.h"
+#define FONT_HEADER "fonts/Poppins_Regular.h"
+//#define FONT_HEADER "fonts/FreeSans.h"
 
 // DAILY PRECIPITATION
 // Daily precipitation indicated under Hi|Lo can optionally be configured using
@@ -272,7 +273,9 @@
 //   level 2: print api responses to serial monitor
 #define DEBUG_LEVEL 0
 
-// Set the below constants in "config.cpp"
+// Pin externs are defined in src/board/{XiaoS3,Firebeetle}Board.cpp.
+// Each env compiles only its own board file (build_src_filter in
+// platformio.ini), so exactly one definition reaches the linker.
 extern const uint8_t PIN_BAT_ADC;
 extern const uint8_t PIN_BAT_ADC_ENABLE;
 extern const float_t BATTERY_CALIBRATION_FACTOR;
@@ -288,35 +291,9 @@ extern const uint8_t PIN_BME_SDA;
 extern const uint8_t PIN_BME_SCL;
 extern const uint8_t PIN_BME_PWR;
 extern const uint8_t BME_ADDRESS;
-extern const char *WIFI_SSID;
-extern const char *WIFI_PASSWORD;
-extern const unsigned long WIFI_TIMEOUT;
-extern const unsigned HTTP_CLIENT_TCP_TIMEOUT;
-extern const String OWM_APIKEY;
-extern const String OWM_ENDPOINT;
-extern const String OWM_ONECALL_VERSION;
-extern const String LAT;
-extern const String LON;
-extern const String CITY_STRING;
-extern const char *TIMEZONE;
-extern const char *TIME_FORMAT;
-extern const char *HOUR_FORMAT;
-extern const char *DATE_FORMAT;
-extern const char *REFRESH_TIME_FORMAT;
-extern const char *NTP_SERVER_1;
-extern const char *NTP_SERVER_2;
-extern const unsigned long NTP_TIMEOUT;
-extern const long SLEEP_DURATION;
-extern const int BED_TIME;
-extern const int WAKE_TIME;
-extern const int HOURLY_GRAPH_MAX;
-extern const uint32_t MAX_BATTERY_VOLTAGE;
-extern const uint32_t WARN_BATTERY_VOLTAGE;
-extern const uint32_t LOW_BATTERY_VOLTAGE;
-extern const uint32_t VERY_LOW_BATTERY_VOLTAGE;
-extern const uint32_t CRIT_LOW_BATTERY_VOLTAGE;
-extern const unsigned long LOW_BATTERY_SLEEP_INTERVAL;
-extern const unsigned long VERY_LOW_BATTERY_SLEEP_INTERVAL;
+
+// All other runtime configuration lives in src/config/Config.h as a
+// singleton — access via Config::instance().wifiSsid() etc.
 
 // CONFIG VALIDATION - DO NOT MODIFY
 #if !(  defined(DISP_BW_V2)  \
