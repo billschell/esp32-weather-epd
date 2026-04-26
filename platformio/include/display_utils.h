@@ -22,6 +22,14 @@
 #include <time.h>
 #include "api_response.h"
 
+// Functions previously declared here have moved to focused headers as
+// part of the Phase 2 render decomposition. They are re-exported below
+// so existing consumers that #include "display_utils.h" don't have to
+// change in this commit; subsequent commits will migrate consumers to
+// the specific headers and shrink this facade.
+#include "render/text_utils.h"
+#include "render/descriptors.h"
+
 enum alert_category {
   NOT_FOUND = -1,
   SMOG,
@@ -53,16 +61,10 @@ enum alert_category {
 uint32_t readBatteryVoltage();
 uint32_t calcBatPercent(uint32_t v, uint32_t minv, uint32_t maxv);
 const uint8_t *getBatBitmap24(uint32_t batPercent);
-void getDateStr(String &s, tm *timeInfo);
-void getRefreshTimeStr(String &s, bool timeSuccess, tm *timeInfo);
-void toTitleCase(String &text);
-void truncateExtraAlertInfo(String &text);
 void filterAlerts(std::vector<owm_alerts_t> &resp, int *ignore_list);
-const char *getUVIdesc(unsigned int uvi);
 float getAvgConc(const float pollutant[], int hours);
 int getAQI(const owm_resp_air_pollution_t &p);
 const char *getAQIdesc(int aqi);
-const char *getWiFidesc(int rssi);
 const uint8_t *getWiFiBitmap16(int rssi);
 const uint8_t *getForecastBitmap64(const owm_daily_t &daily);
 const uint8_t *getCurrentConditionsBitmap196(const owm_current_t &current,
@@ -71,9 +73,6 @@ const uint8_t *getAlertBitmap32(const owm_alerts_t &alert);
 const uint8_t *getAlertBitmap48(const owm_alerts_t &alert);
 enum alert_category getAlertCategory(const owm_alerts_t &alert);
 const uint8_t *getWindBitmap24(int windDeg);
-const char *getCompassPointNotation(int windDeg);
-const char *getHttpResponsePhrase(int code);
-const char *getWifiStatusPhrase(wl_status_t status);
 void printHeapUsage();
 void disableBuiltinLED();
 
