@@ -29,49 +29,15 @@
 // the specific headers and shrink this facade.
 #include "render/text_utils.h"
 #include "render/descriptors.h"
-
-enum alert_category {
-  NOT_FOUND = -1,
-  SMOG,
-  SMOKE,
-  FOG,
-  METEOR,
-  NUCLEAR,
-  BIOHAZARD,
-  EARTHQUAKE,
-  TSUNAMI,
-  FIRE,
-  HEAT,
-  WINTER,
-  LIGHTNING,
-  SANDSTORM,
-  FLOOD,
-  VOLCANO,
-  AIR_QUALITY,
-  TORNADO,
-  SMALL_CRAFT_ADVISORY,
-  GALE_WARNING,
-  STORM_WARNING,
-  HURRICANE_WARNING,
-  HURRICANE,
-  DUST,
-  STRONG_WIND
-};
+#include "weather/alerts.h"
 
 uint32_t readBatteryVoltage();
 uint32_t calcBatPercent(uint32_t v, uint32_t minv, uint32_t maxv);
 const uint8_t *getBatBitmap24(uint32_t batPercent);
-void filterAlerts(std::vector<owm_alerts_t> &resp, int *ignore_list);
-float getAvgConc(const float pollutant[], int hours);
-int getAQI(const owm_resp_air_pollution_t &p);
-const char *getAQIdesc(int aqi);
 const uint8_t *getWiFiBitmap16(int rssi);
 const uint8_t *getForecastBitmap64(const owm_daily_t &daily);
 const uint8_t *getCurrentConditionsBitmap196(const owm_current_t &current,
                                              const owm_daily_t   &today);
-const uint8_t *getAlertBitmap32(const owm_alerts_t &alert);
-const uint8_t *getAlertBitmap48(const owm_alerts_t &alert);
-enum alert_category getAlertCategory(const owm_alerts_t &alert);
 const uint8_t *getWindBitmap24(int windDeg);
 void printHeapUsage();
 void disableBuiltinLED();
