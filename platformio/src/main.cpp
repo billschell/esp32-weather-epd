@@ -153,9 +153,7 @@ void setup()
   printHeapUsage();
 #endif
 
-  // disableBuiltinLED() removed: the original implementation had an early
-  // 'return;' before its actual body, making the call a no-op. Phase 4 may
-  // reintroduce LED control as a Board method when there's a real need.
+  board.disableBuiltinLed();
 
   // Open namespace for read/write to non-volatile storage
   prefs.begin(NVS_NAMESPACE, false);
