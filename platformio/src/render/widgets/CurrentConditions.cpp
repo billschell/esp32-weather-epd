@@ -6,14 +6,15 @@
 /* This function is responsible for drawing the current conditions and
  * associated icons.
  */
-void drawCurrentConditions(const owm_current_t &current,
+void drawCurrentConditions(Display& disp,
+                           const owm_current_t &current,
                            const owm_daily_t &today,
                            const owm_resp_air_pollution_t &owm_air_pollution,
                            float inTemp, float inHumidity)
 {
   String dataStr, unitStr;
   // current weather icon
-  display.drawInvertedBitmap(0, 0,
+  disp->drawInvertedBitmap(0, 0,
                              getCurrentConditionsBitmap196(current, today),
                              196, 196, GxEPD_BLACK);
 
@@ -34,14 +35,14 @@ void drawCurrentConditions(const owm_current_t &current,
 #endif
   // FONT_**_temperature fonts only have the character set used for displaying
   // temperature (0123456789.-\260)
-  display.setFont(&FONT_48pt8b_temperature);
+  disp->setFont(&FONT_48pt8b_temperature);
 #ifndef DISP_BW_V1
-    drawString(196 + 164 / 2 - 20, 196 / 2 + 69 / 2, dataStr, CENTER);
+    drawString(disp, 196 + 164 / 2 - 20, 196 / 2 + 69 / 2, dataStr, CENTER);
 #elif defined(DISP_BW_V1)
-    drawString(156 + 164 / 2 - 20, 196 / 2 + 69 / 2, dataStr, CENTER);
+    drawString(disp, 156 + 164 / 2 - 20, 196 / 2 + 69 / 2, dataStr, CENTER);
 #endif
-  display.setFont(&FONT_14pt8b);
-  drawString(display.getCursorX(), 196 / 2 - 69 / 2 + 20, unitStr, LEFT);
+  disp->setFont(&FONT_14pt8b);
+  drawString(disp, disp->getCursorX(), 196 / 2 - 69 / 2 + 20, unitStr, LEFT);
 
   // current feels like
 #ifdef UNITS_TEMP_KELVIN
@@ -60,50 +61,50 @@ void drawCurrentConditions(const owm_current_t &current,
                      kelvin_to_fahrenheit(current.feels_like))))
             + '\260';
 #endif
-  display.setFont(&FONT_12pt8b);
+  disp->setFont(&FONT_12pt8b);
 #ifndef DISP_BW_V1
-  drawString(196 + 164 / 2, 98 + 69 / 2 + 12 + 17, dataStr, CENTER);
+  drawString(disp, 196 + 164 / 2, 98 + 69 / 2 + 12 + 17, dataStr, CENTER);
 #elif defined(DISP_BW_V1)
-  drawString(156 + 164 / 2, 98 + 69 / 2 + 12 + 17, dataStr, CENTER);
+  drawString(disp, 156 + 164 / 2, 98 + 69 / 2 + 12 + 17, dataStr, CENTER);
 #endif
   // line dividing top and bottom display areas
-  // display.drawLine(0, 196, DISP_WIDTH - 1, 196, GxEPD_BLACK);
+  // disp->drawLine(0, 196, DISP_WIDTH - 1, 196, GxEPD_BLACK);
 
   // current weather data icons
-  display.drawInvertedBitmap(0, 204 + (48 + 8) * 0,
+  disp->drawInvertedBitmap(0, 204 + (48 + 8) * 0,
                              wi_sunrise_48x48, 48, 48, GxEPD_BLACK);
-  display.drawInvertedBitmap(0, 204 + (48 + 8) * 1,
+  disp->drawInvertedBitmap(0, 204 + (48 + 8) * 1,
                              wi_strong_wind_48x48, 48, 48, GxEPD_BLACK);
-  display.drawInvertedBitmap(0, 204 + (48 + 8) * 2,
+  disp->drawInvertedBitmap(0, 204 + (48 + 8) * 2,
                              wi_day_sunny_48x48, 48, 48, GxEPD_BLACK);
 #ifndef DISP_BW_V1
-  display.drawInvertedBitmap(0, 204 + (48 + 8) * 3,
+  disp->drawInvertedBitmap(0, 204 + (48 + 8) * 3,
                              air_filter_48x48, 48, 48, GxEPD_BLACK);
 #ifndef NO_INDOOR_SENSORS
-  display.drawInvertedBitmap(0, 204 + (48 + 8) * 4,
+  disp->drawInvertedBitmap(0, 204 + (48 + 8) * 4,
                              house_thermometer_48x48, 48, 48, GxEPD_BLACK);
 #endif
 #endif
-  display.drawInvertedBitmap(170, 204 + (48 + 8) * 0,
+  disp->drawInvertedBitmap(170, 204 + (48 + 8) * 0,
                              wi_sunset_48x48, 48, 48, GxEPD_BLACK);
-  display.drawInvertedBitmap(170, 204 + (48 + 8) * 1,
+  disp->drawInvertedBitmap(170, 204 + (48 + 8) * 1,
                              wi_humidity_48x48, 48, 48, GxEPD_BLACK);
-  display.drawInvertedBitmap(170, 204 + (48 + 8) * 2,
+  disp->drawInvertedBitmap(170, 204 + (48 + 8) * 2,
                              wi_barometer_48x48, 48, 48, GxEPD_BLACK);
 #ifndef DISP_BW_V1
-  display.drawInvertedBitmap(170, 204 + (48 + 8) * 3,
+  disp->drawInvertedBitmap(170, 204 + (48 + 8) * 3,
                              visibility_icon_48x48, 48, 48, GxEPD_BLACK);
 #ifndef NO_INDOOR_SENSORS
-  display.drawInvertedBitmap(170, 204 + (48 + 8) * 4,
+  disp->drawInvertedBitmap(170, 204 + (48 + 8) * 4,
                              house_humidity_48x48, 48, 48, GxEPD_BLACK);
 #endif
 #endif
 
   // current weather data labels
-  display.setFont(&FONT_7pt8b);
-  drawString(48, 204 + 10 + (48 + 8) * 0, TXT_SUNRISE, LEFT);
-  drawString(48, 204 + 10 + (48 + 8) * 1, TXT_WIND, LEFT);
-  drawString(48, 204 + 10 + (48 + 8) * 2, TXT_UV_INDEX, LEFT);
+  disp->setFont(&FONT_7pt8b);
+  drawString(disp, 48, 204 + 10 + (48 + 8) * 0, TXT_SUNRISE, LEFT);
+  drawString(disp, 48, 204 + 10 + (48 + 8) * 1, TXT_WIND, LEFT);
+  drawString(disp, 48, 204 + 10 + (48 + 8) * 2, TXT_UV_INDEX, LEFT);
 #ifndef DISP_BW_V1
   const char *air_quality_index_label;
   if (aqi_desc_type(AQI_SCALE) == AIR_QUALITY_DESC)
@@ -114,32 +115,32 @@ void drawCurrentConditions(const owm_current_t &current,
   {
     air_quality_index_label = TXT_AIR_POLLUTION;
   }
-  drawString(48, 204 + 10 + (48 + 8) * 3, air_quality_index_label, LEFT);
+  drawString(disp, 48, 204 + 10 + (48 + 8) * 3, air_quality_index_label, LEFT);
 #ifndef NO_INDOOR_SENSORS
-  drawString(48, 204 + 10 + (48 + 8) * 4, TXT_INDOOR_TEMPERATURE, LEFT);
+  drawString(disp, 48, 204 + 10 + (48 + 8) * 4, TXT_INDOOR_TEMPERATURE, LEFT);
 #endif
 #endif
-  drawString(170 + 48, 204 + 10 + (48 + 8) * 0, TXT_SUNSET, LEFT);
-  drawString(170 + 48, 204 + 10 + (48 + 8) * 1, TXT_HUMIDITY, LEFT);
-  drawString(170 + 48, 204 + 10 + (48 + 8) * 2, TXT_PRESSURE, LEFT);
+  drawString(disp, 170 + 48, 204 + 10 + (48 + 8) * 0, TXT_SUNSET, LEFT);
+  drawString(disp, 170 + 48, 204 + 10 + (48 + 8) * 1, TXT_HUMIDITY, LEFT);
+  drawString(disp, 170 + 48, 204 + 10 + (48 + 8) * 2, TXT_PRESSURE, LEFT);
 #ifndef DISP_BW_V1
-  drawString(170 + 48, 204 + 10 + (48 + 8) * 3, TXT_VISIBILITY, LEFT);
+  drawString(disp, 170 + 48, 204 + 10 + (48 + 8) * 3, TXT_VISIBILITY, LEFT);
 #ifndef NO_INDOOR_SENSORS
-  drawString(170 + 48, 204 + 10 + (48 + 8) * 4, TXT_INDOOR_HUMIDITY, LEFT);
+  drawString(disp, 170 + 48, 204 + 10 + (48 + 8) * 4, TXT_INDOOR_HUMIDITY, LEFT);
 #endif
 #endif
 
   // sunrise
-  display.setFont(&FONT_12pt8b);
+  disp->setFont(&FONT_12pt8b);
   char timeBuffer[12] = {}; // big enough to accommodate "hh:mm:ss am"
   time_t ts = current.sunrise;
   tm *timeInfo = localtime(&ts);
   _strftime(timeBuffer, sizeof(timeBuffer), Config::instance().timeFormat(), timeInfo);
-  drawString(48, 204 + 17 / 2 + (48 + 8) * 0 + 48 / 2, timeBuffer, LEFT);
+  drawString(disp, 48, 204 + 17 / 2 + (48 + 8) * 0 + 48 / 2, timeBuffer, LEFT);
 
   // wind
 #ifdef WIND_INDICATOR_ARROW
-  display.drawInvertedBitmap(48, 204 + 24 / 2 + (48 + 8) * 1,
+  disp->drawInvertedBitmap(48, 204 + 24 / 2 + (48 + 8) * 1,
                              getWindBitmap24(current.wind_deg),
                              24, 24, GxEPD_BLACK);
 #endif
@@ -173,18 +174,18 @@ void drawCurrentConditions(const owm_current_t &current,
 #endif
 
 #ifdef WIND_INDICATOR_ARROW
-  drawString(48 + 24, 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2, dataStr, LEFT);
+  drawString(disp, 48 + 24, 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2, dataStr, LEFT);
 #else
-  drawString(48     , 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2, dataStr, LEFT);
+  drawString(disp, 48     , 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2, dataStr, LEFT);
 #endif
-  display.setFont(&FONT_8pt8b);
-  drawString(display.getCursorX(), 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2,
+  disp->setFont(&FONT_8pt8b);
+  drawString(disp, disp->getCursorX(), 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2,
              unitStr, LEFT);
 
 #if defined(WIND_INDICATOR_NUMBER)
   dataStr = String(current.wind_deg) + "\260";
-  display.setFont(&FONT_12pt8b);
-  drawString(display.getCursorX() + 6, 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2,
+  disp->setFont(&FONT_12pt8b);
+  drawString(disp, disp->getCursorX() + 6, 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2,
              dataStr, LEFT);
 #endif
 #if defined(WIND_INDICATOR_CPN_CARDINAL)                \
@@ -192,8 +193,8 @@ void drawCurrentConditions(const owm_current_t &current,
  || defined(WIND_INDICATOR_CPN_SECONDARY_INTERCARDINAL) \
  || defined(WIND_INDICATOR_CPN_TERTIARY_INTERCARDINAL)
   dataStr = getCompassPointNotation(current.wind_deg);
-  display.setFont(&FONT_12pt8b);
-  drawString(display.getCursorX() + 6, 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2,
+  disp->setFont(&FONT_12pt8b);
+  drawString(disp, disp->getCursorX() + 6, 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2,
              dataStr, LEFT);
 #endif
 
@@ -202,30 +203,30 @@ void drawCurrentConditions(const owm_current_t &current,
   const int sp = 8;
 
   // uv index
-  display.setFont(&FONT_12pt8b);
+  disp->setFont(&FONT_12pt8b);
   uint uvi = static_cast<uint>(std::max(std::round(current.uvi), 0.0f));
   dataStr = String(uvi);
-  drawString(48, 204 + 17 / 2 + (48 + 8) * 2 + 48 / 2, dataStr, LEFT);
-  display.setFont(&FONT_7pt8b);
+  drawString(disp, 48, 204 + 17 / 2 + (48 + 8) * 2 + 48 / 2, dataStr, LEFT);
+  disp->setFont(&FONT_7pt8b);
   dataStr = String(getUVIdesc(uvi));
-  int max_w = 170 - (display.getCursorX() + sp);
-  if (getStringWidth(dataStr) <= max_w)
+  int max_w = 170 - (disp->getCursorX() + sp);
+  if (getStringWidth(disp, dataStr) <= max_w)
   { // Fits on a single line, draw along bottom
-    drawString(display.getCursorX() + sp, 204 + 17 / 2 + (48 + 8) * 2 + 48 / 2,
+    drawString(disp, disp->getCursorX() + sp, 204 + 17 / 2 + (48 + 8) * 2 + 48 / 2,
                dataStr, LEFT);
   }
   else
   { // use smaller font
-    display.setFont(&FONT_5pt8b);
-    if (getStringWidth(dataStr) <= max_w)
+    disp->setFont(&FONT_5pt8b);
+    if (getStringWidth(disp, dataStr) <= max_w)
     { // Fits on a single line with smaller font, draw along bottom
-      drawString(display.getCursorX() + sp,
+      drawString(disp, disp->getCursorX() + sp,
                  204 + 17 / 2 + (48 + 8) * 2 + 48 / 2,
                  dataStr, LEFT);
     }
     else
     { // Does not fit on a single line, draw higher to allow room for 2nd line
-      drawMultiLnString(display.getCursorX() + sp,
+      drawMultiLnString(disp, disp->getCursorX() + sp,
                         204 + 17 / 2 + (48 + 8) * 2 + 48 / 2 - 10,
                         dataStr, LEFT, max_w, 2, 10);
     }
@@ -233,7 +234,7 @@ void drawCurrentConditions(const owm_current_t &current,
 
 #ifndef DISP_BW_V1
   // air quality index
-  display.setFont(&FONT_12pt8b);
+  disp->setFont(&FONT_12pt8b);
   const owm_components_t &c = owm_air_pollution.components;
   // OpenWeatherMap does not provide pb (lead) conentrations, so we pass NULL.
   int aqi = calc_aqi(AQI_SCALE, c.co, c.nh3, c.no, c.no2, c.o3, NULL, c.so2,
@@ -247,27 +248,27 @@ void drawCurrentConditions(const owm_current_t &current,
   {
     dataStr = String(aqi);
   }
-  drawString(48, 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2, dataStr, LEFT);
-  display.setFont(&FONT_7pt8b);
+  drawString(disp, 48, 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2, dataStr, LEFT);
+  disp->setFont(&FONT_7pt8b);
   dataStr = String(aqi_desc(AQI_SCALE, aqi));
-  max_w = 170 - (display.getCursorX() + sp);
-  if (getStringWidth(dataStr) <= max_w)
+  max_w = 170 - (disp->getCursorX() + sp);
+  if (getStringWidth(disp, dataStr) <= max_w)
   { // Fits on a single line, draw along bottom
-    drawString(display.getCursorX() + sp, 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2,
+    drawString(disp, disp->getCursorX() + sp, 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2,
                dataStr, LEFT);
   }
   else
   { // use smaller font
-    display.setFont(&FONT_5pt8b);
-    if (getStringWidth(dataStr) <= max_w)
+    disp->setFont(&FONT_5pt8b);
+    if (getStringWidth(disp, dataStr) <= max_w)
     { // Fits on a single line with smaller font, draw along bottom
-      drawString(display.getCursorX() + sp,
+      drawString(disp, disp->getCursorX() + sp,
                  204 + 17 / 2 + (48 + 8) * 3 + 48 / 2,
                  dataStr, LEFT);
     }
     else
     { // Does not fit on a single line, draw higher to allow room for 2nd line
-      drawMultiLnString(display.getCursorX() + sp,
+      drawMultiLnString(disp, disp->getCursorX() + sp,
                         204 + 17 / 2 + (48 + 8) * 3 + 48 / 2 - 10,
                         dataStr, LEFT, max_w, 2, 10);
     }
@@ -275,7 +276,7 @@ void drawCurrentConditions(const owm_current_t &current,
 
 #ifndef NO_INDOOR_SENSORS
   // indoor temperature
-  display.setFont(&FONT_12pt8b);
+  disp->setFont(&FONT_12pt8b);
   if (!std::isnan(inTemp))
   {
 #ifdef UNITS_TEMP_KELVIN
@@ -296,7 +297,7 @@ void drawCurrentConditions(const owm_current_t &current,
 #if defined(UNITS_TEMP_CELSIUS) || defined(UNITS_TEMP_FAHRENHEIT)
   dataStr += "\260";
 #endif
-  drawString(48, 204 + 17 / 2 + (48 + 8) * 4 + 48 / 2, dataStr, LEFT);
+  drawString(disp, 48, 204 + 17 / 2 + (48 + 8) * 4 + 48 / 2, dataStr, LEFT);
 #endif // !NO_INDOOR_SENSORS
 #endif // defined(DISP_BW_V2) || defined(DISP_3C_B) || defined(DISP_7C_F)
 
@@ -305,13 +306,13 @@ void drawCurrentConditions(const owm_current_t &current,
   ts = current.sunset;
   timeInfo = localtime(&ts);
   _strftime(timeBuffer, sizeof(timeBuffer), Config::instance().timeFormat(), timeInfo);
-  drawString(170 + 48, 204 + 17 / 2 + (48 + 8) * 0 + 48 / 2, timeBuffer, LEFT);
+  drawString(disp, 170 + 48, 204 + 17 / 2 + (48 + 8) * 0 + 48 / 2, timeBuffer, LEFT);
 
   // humidity
   dataStr = String(current.humidity);
-  drawString(170 + 48, 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2, dataStr, LEFT);
-  display.setFont(&FONT_8pt8b);
-  drawString(display.getCursorX(), 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2,
+  drawString(disp, 170 + 48, 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2, dataStr, LEFT);
+  disp->setFont(&FONT_8pt8b);
+  drawString(disp, disp->getCursorX(), 204 + 17 / 2 + (48 + 8) * 1 + 48 / 2,
              "%", LEFT);
 
   // pressure
@@ -358,15 +359,15 @@ void drawCurrentConditions(const owm_current_t &current,
                    ) / 1e2f, 2);
   unitStr = TXT_UNITS_PRES_POUNDSPERSQUAREINCH;
 #endif
-  display.setFont(&FONT_12pt8b);
-  drawString(170 + 48, 204 + 17 / 2 + (48 + 8) * 2 + 48 / 2, dataStr, LEFT);
-  display.setFont(&FONT_8pt8b);
-  drawString(display.getCursorX(), 204 + 17 / 2 + (48 + 8) * 2 + 48 / 2,
+  disp->setFont(&FONT_12pt8b);
+  drawString(disp, 170 + 48, 204 + 17 / 2 + (48 + 8) * 2 + 48 / 2, dataStr, LEFT);
+  disp->setFont(&FONT_8pt8b);
+  drawString(disp, disp->getCursorX(), 204 + 17 / 2 + (48 + 8) * 2 + 48 / 2,
              unitStr, LEFT);
 
 #ifndef DISP_BW_V1
   // visibility
-  display.setFont(&FONT_12pt8b);
+  disp->setFont(&FONT_12pt8b);
 #ifdef UNITS_DIST_KILOMETERS
   float vis = meters_to_kilometers(current.visibility);
   unitStr = TXT_UNITS_DIST_KILOMETERS;
@@ -395,14 +396,14 @@ void drawCurrentConditions(const owm_current_t &current,
 #endif
     dataStr = "> " + dataStr;
   }
-  drawString(170 + 48, 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2, dataStr, LEFT);
-  display.setFont(&FONT_8pt8b);
-  drawString(display.getCursorX(), 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2,
+  drawString(disp, 170 + 48, 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2, dataStr, LEFT);
+  disp->setFont(&FONT_8pt8b);
+  drawString(disp, disp->getCursorX(), 204 + 17 / 2 + (48 + 8) * 3 + 48 / 2,
              unitStr, LEFT);
 
 #ifndef NO_INDOOR_SENSORS
   // indoor humidity
-  display.setFont(&FONT_12pt8b);
+  disp->setFont(&FONT_12pt8b);
   if (!std::isnan(inHumidity))
   {
     dataStr = String(static_cast<int>(std::round(inHumidity)));
@@ -411,17 +412,17 @@ void drawCurrentConditions(const owm_current_t &current,
   {
     dataStr = "--";
   }
-  drawString(170 + 48, 204 + 17 / 2 + (48 + 8) * 4 + 48 / 2, dataStr, LEFT);
-  display.setFont(&FONT_8pt8b);
-  drawString(display.getCursorX(), 204 + 17 / 2 + (48 + 8) * 4 + 48 / 2,
+  drawString(disp, 170 + 48, 204 + 17 / 2 + (48 + 8) * 4 + 48 / 2, dataStr, LEFT);
+  disp->setFont(&FONT_8pt8b);
+  drawString(disp, disp->getCursorX(), 204 + 17 / 2 + (48 + 8) * 4 + 48 / 2,
              "%", LEFT);
 #endif // !NO_INDOOR_SENSORS
 #ifdef NO_INDOOR_SENSORS
   // Daily summary (replaces indoor temp/humidity row)
-//   display.setFont(&FONT_11pt8b);
- display.setFont(&FONT_10pt8b);
+//   disp->setFont(&FONT_11pt8b);
+ disp->setFont(&FONT_10pt8b);
 
-  drawMultiLnString(8, 438, today.summary, LEFT, 298, 3, 20);
+  drawMultiLnString(disp, 8, 438, today.summary, LEFT, 298, 3, 20);
 #endif
 #endif // defined(DISP_BW_V2) || defined(DISP_3C_B) || defined(DISP_7C_F)
   return;

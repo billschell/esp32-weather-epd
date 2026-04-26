@@ -2,33 +2,34 @@
 
 #include <algorithm>
 
-uint16_t getStringWidth(const String &text)
+uint16_t getStringWidth(Display& disp, const String &text)
 {
   int16_t  x1, y1;
   uint16_t w, h;
-  display.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
+  disp->getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
   return w;
 }
 
-uint16_t getStringHeight(const String &text)
+uint16_t getStringHeight(Display& disp, const String &text)
 {
   int16_t  x1, y1;
   uint16_t w, h;
-  display.getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
+  disp->getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
   return h;
 }
 
-void drawString(int16_t x, int16_t y, const String &text, alignment_t alignment,
+void drawString(Display& disp,
+                int16_t x, int16_t y, const String &text, alignment_t alignment,
                 uint16_t color)
 {
   int16_t  x1, y1;
   uint16_t w, h;
-  display.setTextColor(color);
-  display.getTextBounds(text, x, y, &x1, &y1, &w, &h);
+  disp->setTextColor(color);
+  disp->getTextBounds(text, x, y, &x1, &y1, &w, &h);
   if (alignment == RIGHT)  x = x - w;
   if (alignment == CENTER) x = x - w / 2;
-  display.setCursor(x, y);
-  display.print(text);
+  disp->setCursor(x, y);
+  disp->print(text);
 }
 
 /* Word-wrapped draw with optional ellipsis on truncation.
@@ -38,7 +39,8 @@ void drawString(int16_t x, int16_t y, const String &text, alignment_t alignment,
  * flag avoids the infinite loop where a hyphen would match the same
  * split point on every iteration.
  */
-void drawMultiLnString(int16_t x, int16_t y, const String &text,
+void drawMultiLnString(Display& disp,
+                       int16_t x, int16_t y, const String &text,
                        alignment_t alignment, uint16_t max_width,
                        uint16_t max_lines, int16_t line_spacing,
                        uint16_t color)
@@ -51,7 +53,7 @@ void drawMultiLnString(int16_t x, int16_t y, const String &text,
     int16_t  x1, y1;
     uint16_t w, h;
 
-    display.getTextBounds(textRemaining, 0, 0, &x1, &y1, &w, &h);
+    disp->getTextBounds(textRemaining, 0, 0, &x1, &y1, &w, &h);
 
     int endIndex = textRemaining.length();
     String subStr = textRemaining;
@@ -96,12 +98,12 @@ void drawMultiLnString(int16_t x, int16_t y, const String &text,
 
         if (current_line < max_lines - 1)
         {
-          display.getTextBounds(subStr, 0, 0, &x1, &y1, &w, &h);
+          disp->getTextBounds(subStr, 0, 0, &x1, &y1, &w, &h);
         }
         else
         {
           // Reserve room for the ellipsis if it'll fit.
-          display.getTextBounds(subStr + "...", 0, 0, &x1, &y1, &w, &h);
+          disp->getTextBounds(subStr + "...", 0, 0, &x1, &y1, &w, &h);
           if (w <= max_width)
           {
             subStr = subStr + "...";
@@ -110,7 +112,7 @@ void drawMultiLnString(int16_t x, int16_t y, const String &text,
       }
     }
 
-    drawString(x, y + (current_line * line_spacing), subStr, alignment, color);
+    drawString(disp, x, y + (current_line * line_spacing), subStr, alignment, color);
 
     // +1 past the end, +1 past the consumed space/dash (skip 1 if we kept it)
     textRemaining = textRemaining.substring(endIndex + 2 - keepLastChar);

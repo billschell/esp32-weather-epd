@@ -4,7 +4,7 @@
   /* This function is responsible for drawing the current alerts if any.
    * Up to 2 alerts can be drawn.
    */
-  void drawAlerts(std::vector<owm_alerts_t> & alerts,
+  void drawAlerts(Display& disp, std::vector<owm_alerts_t> & alerts,
                   const String &city, const String &date)
   {
 #if DEBUG_LEVEL >= 1
@@ -31,10 +31,10 @@
 
   // limit alert text width so that is does not run into the location or date
   // strings
-  display.setFont(&FONT_16pt8b);
-  int city_w = getStringWidth(city);
-  display.setFont(&FONT_12pt8b);
-  int date_w = getStringWidth(date);
+  disp->setFont(&FONT_16pt8b);
+  int city_w = getStringWidth(disp, city);
+  disp->setFont(&FONT_12pt8b);
+  int date_w = getStringWidth(disp, date);
   int max_w = DISP_WIDTH - 2 - std::max(city_w, date_w) - (196 + 4) - 8;
 
   // find indices of valid alerts
@@ -63,26 +63,26 @@
     max_w -= 48;
 
     owm_alerts_t &cur_alert = alerts[alert_indices[0]];
-    display.drawInvertedBitmap(196, 8, getAlertBitmap48(cur_alert), 48, 48,
+    disp->drawInvertedBitmap(196, 8, getAlertBitmap48(cur_alert), 48, 48,
                                ACCENT_COLOR);
     // must be called after getAlertBitmap
     toTitleCase(cur_alert.event);
 
-    display.setFont(&FONT_14pt8b);
-    if (getStringWidth(cur_alert.event) <= max_w)
+    disp->setFont(&FONT_14pt8b);
+    if (getStringWidth(disp, cur_alert.event) <= max_w)
     { // Fits on a single line, draw along bottom
-      drawString(196 + 48 + 4, 24 + 8 - 12 + 20 + 1, cur_alert.event, LEFT);
+      drawString(disp, 196 + 48 + 4, 24 + 8 - 12 + 20 + 1, cur_alert.event, LEFT);
     }
     else
     { // use smaller font
-      display.setFont(&FONT_12pt8b);
-      if (getStringWidth(cur_alert.event) <= max_w)
+      disp->setFont(&FONT_12pt8b);
+      if (getStringWidth(disp, cur_alert.event) <= max_w)
       { // Fits on a single line with smaller font, draw along bottom
-        drawString(196 + 48 + 4, 24 + 8 - 12 + 17 + 1, cur_alert.event, LEFT);
+        drawString(disp, 196 + 48 + 4, 24 + 8 - 12 + 17 + 1, cur_alert.event, LEFT);
       }
       else
       { // Does not fit on a single line, draw higher to allow room for 2nd line
-        drawMultiLnString(196 + 48 + 4, 24 + 8 - 12 + 17 - 11,
+        drawMultiLnString(disp, 196 + 48 + 4, 24 + 8 - 12 + 17 - 11,
                           cur_alert.event, LEFT, max_w, 2, 23);
       }
     }
@@ -92,17 +92,17 @@
     // adjust max width to for 32x32 icons
     max_w -= 32;
 
-    display.setFont(&FONT_12pt8b);
+    disp->setFont(&FONT_12pt8b);
     for (int i = 0; i < 2; ++i)
     {
       owm_alerts_t &cur_alert = alerts[alert_indices[i]];
 
-      display.drawInvertedBitmap(196, (i * 32), getAlertBitmap32(cur_alert),
+      disp->drawInvertedBitmap(196, (i * 32), getAlertBitmap32(cur_alert),
                                  32, 32, ACCENT_COLOR);
       // must be called after getAlertBitmap
       toTitleCase(cur_alert.event);
 
-      drawMultiLnString(196 + 32 + 3, 5 + 17 + (i * 32),
+      drawMultiLnString(disp, 196 + 32 + 3, 5 + 17 + (i * 32),
                         cur_alert.event, LEFT, max_w, 1, 0);
     } // end for-loop
   } // end 2 alerts

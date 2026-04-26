@@ -15,7 +15,7 @@ inline int modulo(int a, int b)
 /* This function is responsible for drawing the outlook graph for the specified
  * number of hours(up to 47).
  */
-void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
+void drawOutlookGraph(Display& disp, owm_hourly_t *const hourly, tm timeInfo)
 {
 
   const int xPos0 = 350;
@@ -155,8 +155,8 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
   }
 
   // draw x axis
-  display.drawLine(xPos0, yPos1    , xPos1, yPos1    , GxEPD_BLACK);
-  display.drawLine(xPos0, yPos1 - 1, xPos1, yPos1 - 1, GxEPD_BLACK);
+  disp->drawLine(xPos0, yPos1    , xPos1, yPos1    , GxEPD_BLACK);
+  disp->drawLine(xPos0, yPos1 - 1, xPos1, yPos1 - 1, GxEPD_BLACK);
 
   // draw y axis
   float yInterval = (yPos1 - yPos0) / static_cast<float>(yMajorTicks);
@@ -164,13 +164,13 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
   {
     String dataStr;
     int yTick = static_cast<int>(yPos0 + (i * yInterval));
-    display.setFont(&FONT_8pt8b);
+    disp->setFont(&FONT_8pt8b);
     // Temperature
     dataStr = String(tempBoundMax - (i * yTempMajorTicks));
 #if defined(UNITS_TEMP_CELSIUS) || defined(UNITS_TEMP_FAHRENHEIT)
     dataStr += "\260";
 #endif
-    drawString(xPos0 - 8, yTick + 4, dataStr, RIGHT, ACCENT_COLOR);
+    drawString(disp, xPos0 - 8, yTick + 4, dataStr, RIGHT, ACCENT_COLOR);
 
     if (precipBoundMax > 0)
     { // don't labels if precip is 0
@@ -195,9 +195,9 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
 #endif
 #endif
 
-      drawString(xPos1 + 8, yTick + 4, dataStr, LEFT);
-      display.setFont(&FONT_5pt8b);
-      drawString(display.getCursorX(), yTick + 4, precipUnit, LEFT);
+      drawString(disp, xPos1 + 8, yTick + 4, dataStr, LEFT);
+      disp->setFont(&FONT_5pt8b);
+      drawString(disp, disp->getCursorX(), yTick + 4, precipUnit, LEFT);
     } // end draw labels if precip is >0
 
     // draw dotted line
@@ -205,7 +205,7 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
     {
       for (int x = xPos0; x <= xPos1 + 1; x += 3)
       {
-        display.drawPixel(x, yTick + (yTick % 2), GxEPD_BLACK);
+        disp->drawPixel(x, yTick + (yTick % 2), GxEPD_BLACK);
       }
     }
   }
@@ -214,7 +214,7 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
   int hourInterval = static_cast<int>(ceil(Config::instance().hourlyGraphMax()
                                            / static_cast<float>(xMaxTicks)));
   float xInterval = (xPos1 - xPos0 - 1) / static_cast<float>(Config::instance().hourlyGraphMax());
-  display.setFont(&FONT_8pt8b);
+  disp->setFont(&FONT_8pt8b);
   for (int i = 0; i < Config::instance().hourlyGraphMax(); ++i)
   {
     int xTick = static_cast<int>(xPos0 + (i * xInterval));
@@ -254,9 +254,9 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
 #endif
 
       // graph temperature
-      display.drawLine(x0_t    , y0_t    , x1_t    , y1_t    , ACCENT_COLOR);
-      display.drawLine(x0_t    , y0_t + 1, x1_t    , y1_t + 1, ACCENT_COLOR);
-      display.drawLine(x0_t - 1, y0_t    , x1_t - 1, y1_t    , ACCENT_COLOR);
+      disp->drawLine(x0_t    , y0_t    , x1_t    , y1_t    , ACCENT_COLOR);
+      disp->drawLine(x0_t    , y0_t + 1, x1_t    , y1_t + 1, ACCENT_COLOR);
+      disp->drawLine(x0_t - 1, y0_t    , x1_t - 1, y1_t    , ACCENT_COLOR);
     }
 
 #ifdef UNITS_HOURLY_PRECIP_POP
@@ -282,21 +282,21 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
     {
       for (int x = x0_t + (x0_t % 2); x < x1_t; x += 2)
       {
-        display.drawPixel(x, y, GxEPD_BLACK);
+        disp->drawPixel(x, y, GxEPD_BLACK);
       }
     }
 
     if ((i % hourInterval) == 0)
     {
       // draw x tick marks
-      display.drawLine(xTick    , yPos1 + 1, xTick    , yPos1 + 4, GxEPD_BLACK);
-      display.drawLine(xTick + 1, yPos1 + 1, xTick + 1, yPos1 + 4, GxEPD_BLACK);
+      disp->drawLine(xTick    , yPos1 + 1, xTick    , yPos1 + 4, GxEPD_BLACK);
+      disp->drawLine(xTick + 1, yPos1 + 1, xTick + 1, yPos1 + 4, GxEPD_BLACK);
       // draw x axis labels
       char timeBuffer[12] = {}; // big enough to accommodate "hh:mm:ss am"
       time_t ts = hourly[i].dt;
       tm *timeInfo = localtime(&ts);
       _strftime(timeBuffer, sizeof(timeBuffer), Config::instance().hourFormat(), timeInfo);
-      drawString(xTick, yPos1 + 1 + 12 + 4 + 3, timeBuffer, CENTER);
+      drawString(disp, xTick, yPos1 + 1 + 12 + 4 + 3, timeBuffer, CENTER);
     }
 
   }
@@ -307,14 +307,14 @@ void drawOutlookGraph(owm_hourly_t *const hourly, tm timeInfo)
     int xTick = static_cast<int>(
                 std::round(xPos0 + (Config::instance().hourlyGraphMax() * xInterval)));
     // draw x tick marks
-    display.drawLine(xTick    , yPos1 + 1, xTick    , yPos1 + 4, GxEPD_BLACK);
-    display.drawLine(xTick + 1, yPos1 + 1, xTick + 1, yPos1 + 4, GxEPD_BLACK);
+    disp->drawLine(xTick    , yPos1 + 1, xTick    , yPos1 + 4, GxEPD_BLACK);
+    disp->drawLine(xTick + 1, yPos1 + 1, xTick + 1, yPos1 + 4, GxEPD_BLACK);
     // draw x axis labels
     char timeBuffer[12] = {}; // big enough to accommodate "hh:mm:ss am"
     time_t ts = hourly[Config::instance().hourlyGraphMax() - 1].dt + 3600;
     tm *timeInfo = localtime(&ts);
     _strftime(timeBuffer, sizeof(timeBuffer), Config::instance().hourFormat(), timeInfo);
-    drawString(xTick, yPos1 + 1 + 12 + 4 + 3, timeBuffer, CENTER);
+    drawString(disp, xTick, yPos1 + 1 + 12 + 4 + 3, timeBuffer, CENTER);
   }
 
   return;

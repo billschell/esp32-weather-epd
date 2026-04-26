@@ -176,12 +176,12 @@ void setup()
     { // battery is now low for the first time
       prefs.putBool("lowBat", true);
       prefs.end();
-      initDisplay();
-      do
       {
-        drawError(battery_alert_0deg_196x196, TXT_LOW_BATTERY);
-      } while (display.nextPage());
-      powerOffDisplay();
+        Display disp;
+        do {
+          drawError(disp, battery_alert_0deg_196x196, TXT_LOW_BATTERY);
+        } while (disp.nextPage());
+      } // disp dtor: hibernate + powerOff
     }
 
     if (batteryVoltage <= cfg.critLowBatteryVoltage())
@@ -231,24 +231,23 @@ void setup()
   if (wifiStatus != WL_CONNECTED)
   { // WiFi Connection Failed
     killWiFi();
-    initDisplay();
-    if (wifiStatus == WL_NO_SSID_AVAIL)
     {
-      Serial.println(TXT_NETWORK_NOT_AVAILABLE);
-      do
+      Display disp;
+      if (wifiStatus == WL_NO_SSID_AVAIL)
       {
-        drawError(wifi_x_196x196, TXT_NETWORK_NOT_AVAILABLE);
-      } while (display.nextPage());
-    }
-    else
-    {
-      Serial.println(TXT_WIFI_CONNECTION_FAILED);
-      do
+        Serial.println(TXT_NETWORK_NOT_AVAILABLE);
+        do {
+          drawError(disp, wifi_x_196x196, TXT_NETWORK_NOT_AVAILABLE);
+        } while (disp.nextPage());
+      }
+      else
       {
-        drawError(wifi_x_196x196, TXT_WIFI_CONNECTION_FAILED);
-      } while (display.nextPage());
-    }
-    powerOffDisplay();
+        Serial.println(TXT_WIFI_CONNECTION_FAILED);
+        do {
+          drawError(disp, wifi_x_196x196, TXT_WIFI_CONNECTION_FAILED);
+        } while (disp.nextPage());
+      }
+    } // disp dtor
     beginDeepSleep(startTime, &timeInfo);
   }
   #if DEBUG_LEVEL >= 1
@@ -265,12 +264,12 @@ void setup()
   {
     Serial.println(TXT_TIME_SYNCHRONIZATION_FAILED);
     killWiFi();
-    initDisplay();
-    do
     {
-      drawError(wi_time_4_196x196, TXT_TIME_SYNCHRONIZATION_FAILED);
-    } while (display.nextPage());
-    powerOffDisplay();
+      Display disp;
+      do {
+        drawError(disp, wi_time_4_196x196, TXT_TIME_SYNCHRONIZATION_FAILED);
+      } while (disp.nextPage());
+    }
     beginDeepSleep(startTime, &timeInfo);
   }
 
@@ -303,12 +302,12 @@ void setup()
     killWiFi();
     statusStr = "One Call " + cfg.owmOnecallVersion() + " API";
     tmpStr = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
-    initDisplay();
-    do
     {
-      drawError(wi_cloud_down_196x196, statusStr, tmpStr);
-    } while (display.nextPage());
-    powerOffDisplay();
+      Display disp;
+      do {
+        drawError(disp, wi_cloud_down_196x196, statusStr, tmpStr);
+      } while (disp.nextPage());
+    }
     beginDeepSleep(startTime, &timeInfo);
   }
   rxStatus = getOWMairpollution(client, owm_air_pollution);
@@ -317,12 +316,12 @@ void setup()
     killWiFi();
     statusStr = "Air Pollution API";
     tmpStr = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
-    initDisplay();
-    do
     {
-      drawError(wi_cloud_down_196x196, statusStr, tmpStr);
-    } while (display.nextPage());
-    powerOffDisplay();
+      Display disp;
+      do {
+        drawError(disp, wi_cloud_down_196x196, statusStr, tmpStr);
+      } while (disp.nextPage());
+    }
     beginDeepSleep(startTime, &timeInfo);
   }
   killWiFi(); // WiFi no longer needed
@@ -377,25 +376,26 @@ void setup()
   #endif
 
   String refreshTimeStr;
-  getRefreshTimeStr(refreshTimeStr, timeConfigured, &timeInfo);
   String dateStr;
-  getDateStr(dateStr, &timeInfo);
-
-  // RENDER FULL REFRESH
-  initDisplay();
-  do
   {
-    drawCurrentConditions(owm_onecall.current, owm_onecall.daily[0],
-                          owm_air_pollution, inTemp, inHumidity);
-    drawForecast(owm_onecall.daily, timeInfo);
-    drawLocationDate(cfg.cityString(), dateStr);
-    drawOutlookGraph(owm_onecall.hourly, timeInfo);
+    // RENDER FULL REFRESH
+    Display disp;
+    // getRefreshTimeStr / getDateStr live outside the disp scope so they're
+    // visible to anything later, but they don't need the display.
+    getRefreshTimeStr(refreshTimeStr, timeConfigured, &timeInfo);
+    getDateStr(dateStr, &timeInfo);
+    do {
+      drawCurrentConditions(disp, owm_onecall.current, owm_onecall.daily[0],
+                            owm_air_pollution, inTemp, inHumidity);
+      drawForecast(disp, owm_onecall.daily, timeInfo);
+      drawLocationDate(disp, cfg.cityString(), dateStr);
+      drawOutlookGraph(disp, owm_onecall.hourly, timeInfo);
 #if DISPLAY_ALERTS
-    drawAlerts(owm_onecall.alerts, cfg.cityString(), dateStr);
+      drawAlerts(disp, owm_onecall.alerts, cfg.cityString(), dateStr);
 #endif
-    drawStatusBar(statusStr, refreshTimeStr, wifiRSSI, batteryVoltage);
-  } while (display.nextPage());
-  powerOffDisplay();
+      drawStatusBar(disp, statusStr, refreshTimeStr, wifiRSSI, batteryVoltage);
+    } while (disp.nextPage());
+  } // disp dtor: hibernate + powerOff
 
   // DEEP SLEEP
   beginDeepSleep(startTime, &timeInfo);
