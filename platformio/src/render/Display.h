@@ -7,6 +7,16 @@
 
 #include "config.h"  // DISP_BW_V2 / DISP_3C_B / DISP_7C_F / DISP_BW_V1
 
+// Display panel pixel dimensions used by widget layout math.
+#if defined(DISP_BW_V2) || defined(DISP_3C_B) || defined(DISP_7C_F)
+  #define DISP_WIDTH  800
+  #define DISP_HEIGHT 480
+#endif
+#ifdef DISP_BW_V1
+  #define DISP_WIDTH  640
+  #define DISP_HEIGHT 384
+#endif
+
 // File-scope GxEPD2 instance, declared here as an extern so widget files
 // can call display.setCursor() / display.print() etc. directly. The
 // concrete instantiation (board pin args, panel-type template specialization)
