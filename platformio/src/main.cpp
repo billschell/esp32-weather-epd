@@ -38,6 +38,7 @@
 #include "config/Config.h"
 #include "display_utils.h"
 #include "icons/icons_196x196.h"
+#include "render/Layout.h"
 #include "renderer.h"
 #if defined(USE_HTTPS_WITH_CERT_VERIF) || defined(USE_HTTPS_WITH_CERT_VERIF)
   #include <WiFiClientSecure.h>
@@ -178,9 +179,8 @@ void setup()
       prefs.end();
       {
         Display disp;
-        do {
-          drawError(disp, battery_alert_0deg_196x196, TXT_LOW_BATTERY);
-        } while (disp.nextPage());
+        ErrorScreenWidget w(battery_alert_0deg_196x196, TXT_LOW_BATTERY);
+        do { w.draw(disp); } while (disp.nextPage());
       } // disp dtor: hibernate + powerOff
     }
 
@@ -231,23 +231,15 @@ void setup()
   if (wifiStatus != WL_CONNECTED)
   { // WiFi Connection Failed
     killWiFi();
+    const char* msg = (wifiStatus == WL_NO_SSID_AVAIL)
+                    ? TXT_NETWORK_NOT_AVAILABLE
+                    : TXT_WIFI_CONNECTION_FAILED;
+    Serial.println(msg);
     {
       Display disp;
-      if (wifiStatus == WL_NO_SSID_AVAIL)
-      {
-        Serial.println(TXT_NETWORK_NOT_AVAILABLE);
-        do {
-          drawError(disp, wifi_x_196x196, TXT_NETWORK_NOT_AVAILABLE);
-        } while (disp.nextPage());
-      }
-      else
-      {
-        Serial.println(TXT_WIFI_CONNECTION_FAILED);
-        do {
-          drawError(disp, wifi_x_196x196, TXT_WIFI_CONNECTION_FAILED);
-        } while (disp.nextPage());
-      }
-    } // disp dtor
+      ErrorScreenWidget w(wifi_x_196x196, msg);
+      do { w.draw(disp); } while (disp.nextPage());
+    }
     beginDeepSleep(startTime, &timeInfo);
   }
   #if DEBUG_LEVEL >= 1
@@ -266,9 +258,8 @@ void setup()
     killWiFi();
     {
       Display disp;
-      do {
-        drawError(disp, wi_time_4_196x196, TXT_TIME_SYNCHRONIZATION_FAILED);
-      } while (disp.nextPage());
+      ErrorScreenWidget w(wi_time_4_196x196, TXT_TIME_SYNCHRONIZATION_FAILED);
+      do { w.draw(disp); } while (disp.nextPage());
     }
     beginDeepSleep(startTime, &timeInfo);
   }
@@ -304,9 +295,8 @@ void setup()
     tmpStr = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
     {
       Display disp;
-      do {
-        drawError(disp, wi_cloud_down_196x196, statusStr, tmpStr);
-      } while (disp.nextPage());
+      ErrorScreenWidget w(wi_cloud_down_196x196, statusStr, tmpStr);
+      do { w.draw(disp); } while (disp.nextPage());
     }
     beginDeepSleep(startTime, &timeInfo);
   }
@@ -318,9 +308,8 @@ void setup()
     tmpStr = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
     {
       Display disp;
-      do {
-        drawError(disp, wi_cloud_down_196x196, statusStr, tmpStr);
-      } while (disp.nextPage());
+      ErrorScreenWidget w(wi_cloud_down_196x196, statusStr, tmpStr);
+      do { w.draw(disp); } while (disp.nextPage());
     }
     beginDeepSleep(startTime, &timeInfo);
   }
@@ -376,24 +365,35 @@ void setup()
   #endif
 
   String refreshTimeStr;
+  getRefreshTimeStr(refreshTimeStr, timeConfigured, &timeInfo);
   String dateStr;
+  getDateStr(dateStr, &timeInfo);
+
+  // RENDER FULL REFRESH via Layout
   {
-    // RENDER FULL REFRESH
-    Display disp;
-    // getRefreshTimeStr / getDateStr live outside the disp scope so they're
-    // visible to anything later, but they don't need the display.
-    getRefreshTimeStr(refreshTimeStr, timeConfigured, &timeInfo);
-    getDateStr(dateStr, &timeInfo);
-    do {
-      drawCurrentConditions(disp, owm_onecall.current, owm_onecall.daily[0],
-                            owm_air_pollution, inTemp, inHumidity);
-      drawForecast(disp, owm_onecall.daily, timeInfo);
-      drawLocationDate(disp, cfg.cityString(), dateStr);
-      drawOutlookGraph(disp, owm_onecall.hourly, timeInfo);
+    CurrentConditionsWidget w_current(owm_onecall.current, owm_onecall.daily[0],
+                                      owm_air_pollution, inTemp, inHumidity);
+    ForecastWidget          w_forecast(owm_onecall.daily, timeInfo);
+    LocationDateWidget      w_locdate(cfg.cityString(), dateStr);
+    OutlookGraphWidget      w_outlook(owm_onecall.hourly, timeInfo);
 #if DISPLAY_ALERTS
-      drawAlerts(disp, owm_onecall.alerts, cfg.cityString(), dateStr);
+    AlertsWidget            w_alerts(owm_onecall.alerts, cfg.cityString(), dateStr);
 #endif
-      drawStatusBar(disp, statusStr, refreshTimeStr, wifiRSSI, batteryVoltage);
+    StatusBarWidget         w_status(statusStr, refreshTimeStr, wifiRSSI, batteryVoltage);
+
+    Layout layout;
+    layout.add(w_current);
+    layout.add(w_forecast);
+    layout.add(w_locdate);
+    layout.add(w_outlook);
+#if DISPLAY_ALERTS
+    layout.add(w_alerts);
+#endif
+    layout.add(w_status);
+
+    Display disp;
+    do {
+      layout.render(disp);
     } while (disp.nextPage());
   } // disp dtor: hibernate + powerOff
 
