@@ -1,8 +1,8 @@
 #include "BoardFactory.h"
 
-// The only place SEEDSTUDIO_TRMNL appears outside main.cpp's BME280 guard.
-// Phase 4 will add an analogous IndoorSensor factory that absorbs the last
-// remaining #if.
+// The only remaining SEEDSTUDIO_TRMNL #ifdef in the codebase. The macro is
+// purely a compile-time board-identity flag now -- no other code branches
+// on it; everything else dispatches through Board's virtual methods.
 #ifdef SEEDSTUDIO_TRMNL
   #include "XiaoS3Board.h"
 #else

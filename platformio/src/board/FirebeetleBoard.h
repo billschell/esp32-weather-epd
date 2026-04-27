@@ -12,7 +12,7 @@ public:
   void powerOnDisplay() override;
   void powerOffDisplay() override;
   uint32_t readBatteryVoltage() override;
-  bool hasIndoorSensor() const override { return true; }
+  IndoorSensor& indoorSensor() override;
 };
 
 #endif // __FIREBEETLE_BOARD_H__

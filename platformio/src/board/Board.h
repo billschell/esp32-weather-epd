@@ -3,6 +3,8 @@
 
 #include <cstdint>
 
+class IndoorSensor;
+
 struct PinMap
 {
   uint8_t bat_adc;
@@ -47,11 +49,11 @@ public:
   // uses the eFuse-calibrated ESP-IDF ADC API).
   virtual uint32_t readBatteryVoltage() = 0;
 
-  // True if the board has an indoor temp/humidity sensor wired up.
-  // Phase 4 will replace this with an IndoorSensor interface; for now
-  // the BME280 read site in main.cpp still uses a #if to handle the
-  // Adafruit_BME280 type's compile-time availability.
-  virtual bool hasIndoorSensor() const = 0;
+  // Returns the board's indoor temp/humidity sensor. Boards without one
+  // return a NullSensor whose read() always reports NoSensor (the call
+  // site in main.cpp branches on the result rather than asking the
+  // board "do you have a sensor?").
+  virtual IndoorSensor& indoorSensor() = 0;
 
   // Drive the built-in LED low and hold it across deep sleep so the
   // board doesn't draw an extra mA via the LED. Called once in the

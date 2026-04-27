@@ -4,6 +4,7 @@
 #include <esp_adc_cal.h>
 
 #include "../../include/config.h"
+#include "../sensors/Bme280Sensor.h"
 
 namespace
 {
@@ -24,6 +25,14 @@ namespace
       .bme_pwr                 = 4,     // irrelevant if hard-wired to 3V3
       .bme_address             = 0x76,  // try 0x77 if sensor not detected
   };
+
+  // Indoor sensor instance. Constructed from FIREBEETLE_PINS values
+  // (constexpr, constant-initialized) so static-init order is safe
+  // within this TU.
+  Bme280Sensor s_indoor_sensor(FIREBEETLE_PINS.bme_sda,
+                               FIREBEETLE_PINS.bme_scl,
+                               FIREBEETLE_PINS.bme_pwr,
+                               FIREBEETLE_PINS.bme_address);
 }
 
 // See note in XiaoS3Board.cpp re: file-scope display global.
@@ -44,6 +53,8 @@ const uint8_t PIN_BME_PWR                  = FIREBEETLE_PINS.bme_pwr;
 const uint8_t BME_ADDRESS                  = FIREBEETLE_PINS.bme_address;
 
 FirebeetleBoard::FirebeetleBoard() : Board(FIREBEETLE_PINS) {}
+
+IndoorSensor& FirebeetleBoard::indoorSensor() { return s_indoor_sensor; }
 
 void FirebeetleBoard::prepareForUpload()
 {

@@ -4,9 +4,14 @@
 #include <esp_system.h>
 
 #include "../../include/config.h"
+#include "../sensors/NullSensor.h"
 
 namespace
 {
+  // Xiao S3 / EE04 has no indoor sensor; NullSensor::read() always
+  // returns NoSensor so the status bar stays clean.
+  NullSensor s_indoor_sensor;
+
   constexpr PinMap XIAO_S3_PINS = {
       .bat_adc                 = A0,
       .bat_adc_enable          = 6,
@@ -46,6 +51,8 @@ const uint8_t PIN_BME_PWR                  = XIAO_S3_PINS.bme_pwr;
 const uint8_t BME_ADDRESS                  = XIAO_S3_PINS.bme_address;
 
 XiaoS3Board::XiaoS3Board() : Board(XIAO_S3_PINS) {}
+
+IndoorSensor& XiaoS3Board::indoorSensor() { return s_indoor_sensor; }
 
 void XiaoS3Board::prepareForUpload()
 {

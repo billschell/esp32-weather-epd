@@ -12,7 +12,7 @@ public:
   void powerOnDisplay() override;
   void powerOffDisplay() override;
   uint32_t readBatteryVoltage() override;
-  bool hasIndoorSensor() const override { return false; }
+  IndoorSensor& indoorSensor() override;
 };
 
 #endif // __XIAO_S3_BOARD_H__
