@@ -46,10 +46,239 @@ static owm_resp_air_pollution_t owm_air_pollution;
 
 Preferences prefs;
 
-/* Put esp32 into ultra low-power deep sleep (<11μA).
+struct WeatherFetchResult
+{
+  tm   timeInfo       = {};
+  int  wifiRSSI       = 0;
+  bool timeConfigured = false;
+};
+
+// Forward declarations
+static uint32_t        checkBattery();
+static WeatherFetchResult fetchWeatherData(unsigned long& startTime);
+static int             connectWiFi(unsigned long& startTime, tm& timeInfo);
+static bool            syncTime(unsigned long& startTime, tm& timeInfo);
+void                   beginDeepSleep(unsigned long& startTime, tm* timeInfo);
+static void            readIndoorSensor(Board& board, float& inTemp,
+                                        float& inHumidity, String& statusStr);
+static void            renderDisplay(WeatherFetchResult& data,
+                                     uint32_t batteryVoltage,
+                                     float inTemp, float inHumidity,
+                                     const String& statusStr);
+
+/* Program entry point.
+ */
+void setup()
+{
+  unsigned long startTime = millis();
+
+  Board& board = BoardFactory::instance();
+  board.disableBuiltinLed();
+
+  Serial.begin(115200);
+  delay(500); // give time for serial monitor to start
+  board.prepareForUpload();
+
+#if DEBUG_LEVEL >= 1
+  Serial.println("\n\nESP32 Weather EPD Starting Up...\n");
+  printHeapUsage();
+#endif
+
+  uint32_t batteryVoltage = checkBattery();
+  WeatherFetchResult data = fetchWeatherData(startTime);
+
+  float  inTemp     = NAN;
+  float  inHumidity = NAN;
+  String statusStr  = {};
+  readIndoorSensor(board, inTemp, inHumidity, statusStr);
+
+  renderDisplay(data, batteryVoltage, inTemp, inHumidity, statusStr);
+
+  beginDeepSleep(startTime, &data.timeInfo);
+} // end setup
+
+/* This will never run
+ */
+void loop()
+{
+} // end loop
+
+// Reads battery voltage; enters deep sleep if at or below the low
+// threshold. Returns voltage in mV (UINT32_MAX when monitoring is off).
+static uint32_t checkBattery()
+{
+#if !BATTERY_MONITORING
+  return UINT32_MAX;
+#else
+  const Config& cfg = Config::instance();
+
+  prefs.begin(NVS_NAMESPACE, false);
+  uint32_t batteryVoltage = readBatteryVoltage();
+  Serial.print(TXT_BATTERY_VOLTAGE);
+  Serial.println(": " + String(batteryVoltage) + "mv");
+
+  bool lowBat = prefs.getBool("lowBat", false);
+
+  if (batteryVoltage <= cfg.lowBatteryVoltage())
+  {
+    if (!lowBat)
+    {
+      prefs.putBool("lowBat", true);
+      prefs.end();
+      {
+        Display disp;
+        ErrorScreenWidget widget(battery_alert_0deg_196x196, TXT_LOW_BATTERY);
+        do { widget.draw(disp); } while (disp.nextPage());
+      }
+    }
+    else
+    {
+      prefs.end();
+    }
+
+    if (batteryVoltage <= cfg.critLowBatteryVoltage())
+    {
+      Serial.println(TXT_CRIT_LOW_BATTERY_VOLTAGE);
+      Serial.println(TXT_HIBERNATING_INDEFINITELY_NOTICE);
+      // no timer wakeup set — manual RST required
+    }
+    else if (batteryVoltage <= cfg.veryLowBatteryVoltage())
+    {
+      esp_sleep_enable_timer_wakeup(cfg.veryLowBatterySleepIntervalMin()
+                                    * 60ULL * 1000000ULL);
+      Serial.println(TXT_VERY_LOW_BATTERY_VOLTAGE);
+      Serial.print(TXT_ENTERING_DEEP_SLEEP_FOR);
+      Serial.println(" " + String(cfg.veryLowBatterySleepIntervalMin()) + "min");
+    }
+    else
+    {
+      esp_sleep_enable_timer_wakeup(cfg.lowBatterySleepIntervalMin()
+                                    * 60ULL * 1000000ULL);
+      Serial.println(TXT_LOW_BATTERY_VOLTAGE);
+      Serial.print(TXT_ENTERING_DEEP_SLEEP_FOR);
+      Serial.println(" " + String(cfg.lowBatterySleepIntervalMin()) + "min");
+    }
+    esp_deep_sleep_start();
+  }
+
+  if (lowBat)
+    prefs.putBool("lowBat", false);
+  prefs.end();
+  return batteryVoltage;
+#endif
+}
+
+// Fetches weather + air quality data, then kills WiFi.
+// Enters deep sleep on any network or API failure.
+static WeatherFetchResult fetchWeatherData(unsigned long& startTime)
+{
+  const Config& cfg = Config::instance();
+  WeatherFetchResult result;
+
+  result.wifiRSSI       = connectWiFi(startTime, result.timeInfo);
+  result.timeConfigured = syncTime(startTime, result.timeInfo);
+
+#ifdef USE_HTTP
+  WiFiClient client;
+#elif defined(USE_HTTPS_NO_CERT_VERIF)
+  WiFiClientSecure client;
+  client.setInsecure();
+#elif defined(USE_HTTPS_WITH_CERT_VERIF)
+  WiFiClientSecure client;
+  client.setCACert(cert_Sectigo_RSA_Domain_Validation_Secure_Server_CA);
+#endif
+
+  int rxStatus = getOWMonecall(client, owm_onecall);
+  if (rxStatus != HTTP_CODE_OK)
+  {
+    killWiFi();
+    String statusStr = "One Call " + cfg.owmOnecallVersion() + " API";
+    String tmpStr    = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
+    {
+      Display disp;
+      ErrorScreenWidget widget(wi_cloud_down_196x196, statusStr, tmpStr);
+      do { widget.draw(disp); } while (disp.nextPage());
+    }
+    beginDeepSleep(startTime, &result.timeInfo);
+  }
+
+  rxStatus = getOWMairpollution(client, owm_air_pollution);
+  if (rxStatus != HTTP_CODE_OK)
+  {
+    killWiFi();
+    String statusStr = "Air Pollution API";
+    String tmpStr    = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
+    {
+      Display disp;
+      ErrorScreenWidget widget(wi_cloud_down_196x196, statusStr, tmpStr);
+      do { widget.draw(disp); } while (disp.nextPage());
+    }
+    beginDeepSleep(startTime, &result.timeInfo);
+  }
+
+  killWiFi();
+
+#if INTUITIVE_MIN_MAX_TEMPERATURES
+  computeIntuitiveMinMax(owm_onecall);
+#endif
+
+  return result;
+}
+
+// Connects to WiFi; enters deep sleep on failure. Returns RSSI in dBm.
+static int connectWiFi(unsigned long& startTime, tm& timeInfo)
+{
+  int wifiRSSI = 0;
+  wl_status_t wifiStatus = startWiFi(wifiRSSI);
+  if (wifiStatus != WL_CONNECTED)
+  {
+    killWiFi();
+    const char* msg = (wifiStatus == WL_NO_SSID_AVAIL)
+                    ? TXT_NETWORK_NOT_AVAILABLE
+                    : TXT_WIFI_CONNECTION_FAILED;
+    Serial.println(msg);
+    {
+      Display disp;
+      ErrorScreenWidget widget(wifi_x_196x196, msg);
+      do { widget.draw(disp); } while (disp.nextPage());
+    }
+    beginDeepSleep(startTime, &timeInfo);
+  }
+#if DEBUG_LEVEL >= 1
+  Serial.println("WiFi connected, strength: " + String(wifiRSSI) + "dBm");
+#endif
+  return wifiRSSI;
+}
+
+// Configures the timezone and blocks until SNTP sync completes.
+// Enters deep sleep on failure. Returns true if time is reliable.
+static bool syncTime(unsigned long& startTime, tm& timeInfo)
+{
+  const Config& cfg = Config::instance();
+  configTzTime(cfg.timezone(), cfg.ntpServer1(), cfg.ntpServer2());
+  bool timeConfigured = waitForSNTPSync(&timeInfo);
+  if (!timeConfigured)
+  {
+    Serial.println(TXT_TIME_SYNCHRONIZATION_FAILED);
+    killWiFi();
+    {
+      Display disp;
+      ErrorScreenWidget widget(wi_time_4_196x196, TXT_TIME_SYNCHRONIZATION_FAILED);
+      do { widget.draw(disp); } while (disp.nextPage());
+    }
+    beginDeepSleep(startTime, &timeInfo);
+  }
+#if DEBUG_LEVEL >= 1
+  Serial.printf("Time synchronized: %02d:%02d:%02d\n",
+                timeInfo.tm_hour, timeInfo.tm_min, timeInfo.tm_sec);
+#endif
+  return timeConfigured;
+}
+
+/* Put esp32 into ultra low-power deep sleep (<11uA).
  * Aligns wake time to the minute. Sleep times defined in config.cpp.
  */
-void beginDeepSleep(unsigned long &startTime, tm *timeInfo)
+void beginDeepSleep(unsigned long& startTime, tm* timeInfo)
 {
   const Config& cfg = Config::instance();
   const int  bedTime  = cfg.bedTime();
@@ -125,200 +354,10 @@ void beginDeepSleep(unsigned long &startTime, tm *timeInfo)
   esp_deep_sleep_start();
 } // end beginDeepSleep
 
-/* Program entry point.
- */
-void setup()
+// Polls the board's indoor sensor; sets statusStr on detection or read failure.
+static void readIndoorSensor(Board& board, float& inTemp, float& inHumidity,
+                             String& statusStr)
 {
-  unsigned long startTime = millis();
-
-  Board& board = BoardFactory::instance();
-  board.disableBuiltinLed();
-
-  Serial.begin(115200);
-  delay(500); // give time for serial monitor to start
-
-  board.prepareForUpload();
-
-  const Config& cfg = Config::instance();
-
-  #if DEBUG_LEVEL >= 1
-  Serial.println("\n\nESP32 Weather EPD Starting Up...\n");
-  printHeapUsage();
-  #endif
-
-  // Open namespace for read/write to non-volatile storage
-  prefs.begin(NVS_NAMESPACE, false);
-
-#if BATTERY_MONITORING
-  uint32_t batteryVoltage = readBatteryVoltage();
-  Serial.print(TXT_BATTERY_VOLTAGE);
-  Serial.println(": " + String(batteryVoltage) + "mv");
-
-  // When the battery is low, the display should be updated to reflect that, but
-  // only the first time we detect low voltage. The next time the display will
-  // refresh is when voltage is no longer low. To keep track of that we will
-  // make use of non-volatile storage.
-  bool lowBat = prefs.getBool("lowBat", false);
-
-  // low battery, deep sleep now
-  if (batteryVoltage <= cfg.lowBatteryVoltage())
-  {
-    if (lowBat == false)
-    { // battery is now low for the first time
-      prefs.putBool("lowBat", true);
-      prefs.end();
-      {
-        Display disp;
-        ErrorScreenWidget w(battery_alert_0deg_196x196, TXT_LOW_BATTERY);
-        do { w.draw(disp); } while (disp.nextPage());
-      } // disp dtor: hibernate + powerOff
-    }
-
-    if (batteryVoltage <= cfg.critLowBatteryVoltage())
-    { // critically low battery
-      // don't set esp_sleep_enable_timer_wakeup();
-      // We won't wake up again until someone manually presses the RST button.
-      Serial.println(TXT_CRIT_LOW_BATTERY_VOLTAGE);
-      Serial.println(TXT_HIBERNATING_INDEFINITELY_NOTICE);
-    }
-    else if (batteryVoltage <= cfg.veryLowBatteryVoltage())
-    { // very low battery
-      esp_sleep_enable_timer_wakeup(cfg.veryLowBatterySleepIntervalMin()
-                                    * 60ULL * 1000000ULL);
-      Serial.println(TXT_VERY_LOW_BATTERY_VOLTAGE);
-      Serial.print(TXT_ENTERING_DEEP_SLEEP_FOR);
-      Serial.println(" " + String(cfg.veryLowBatterySleepIntervalMin()) + "min");
-    }
-    else
-    { // low battery
-      esp_sleep_enable_timer_wakeup(cfg.lowBatterySleepIntervalMin()
-                                    * 60ULL * 1000000ULL);
-      Serial.println(TXT_LOW_BATTERY_VOLTAGE);
-      Serial.print(TXT_ENTERING_DEEP_SLEEP_FOR);
-      Serial.println(" " + String(cfg.lowBatterySleepIntervalMin()) + "min");
-    }
-    esp_deep_sleep_start();
-  }
-  // battery is no longer low, reset variable in non-volatile storage
-  if (lowBat == true)
-  {
-    prefs.putBool("lowBat", false);
-  }
-#else
-  uint32_t batteryVoltage = UINT32_MAX;
-#endif
-
-  // All data should have been loaded from NVS. Close filesystem.
-  prefs.end();
-
-  String statusStr = {};
-  String tmpStr = {};
-  tm timeInfo = {};
-
-  // START WIFI
-  int wifiRSSI = 0; // “Received Signal Strength Indicator"
-  wl_status_t wifiStatus = startWiFi(wifiRSSI);
-  if (wifiStatus != WL_CONNECTED)
-  { // WiFi Connection Failed
-    killWiFi();
-    const char* msg = (wifiStatus == WL_NO_SSID_AVAIL)
-                    ? TXT_NETWORK_NOT_AVAILABLE
-                    : TXT_WIFI_CONNECTION_FAILED;
-    Serial.println(msg);
-    {
-      Display disp;
-      ErrorScreenWidget w(wifi_x_196x196, msg);
-      do { w.draw(disp); } while (disp.nextPage());
-    }
-    beginDeepSleep(startTime, &timeInfo);
-  }
-  #if DEBUG_LEVEL >= 1
-  else // WiFi Connected
-  {
-    Serial.println("WiFi connected, strength: " + String(wifiRSSI) + "dBm");
-  }
-  #endif
-
-  // TIME SYNCHRONIZATION
-  configTzTime(cfg.timezone(), cfg.ntpServer1(), cfg.ntpServer2());
-  bool timeConfigured = waitForSNTPSync(&timeInfo);
-  if (!timeConfigured)
-  {
-    Serial.println(TXT_TIME_SYNCHRONIZATION_FAILED);
-    killWiFi();
-    {
-      Display disp;
-      ErrorScreenWidget w(wi_time_4_196x196, TXT_TIME_SYNCHRONIZATION_FAILED);
-      do { w.draw(disp); } while (disp.nextPage());
-    }
-    beginDeepSleep(startTime, &timeInfo);
-  }
-
-  #if DEBUG_LEVEL >= 1
-  {
-    Serial.println("Time synchronized, current time: ");
-    Serial.print(": ");
-    Serial.print(timeInfo.tm_hour);
-    Serial.print(":");
-    Serial.print(timeInfo.tm_min);
-    Serial.print(":");
-    Serial.println(timeInfo.tm_sec);
-  }
-  #endif
-
-
-  // MAKE API REQUESTS
-#ifdef USE_HTTP
-  WiFiClient client;
-#elif defined(USE_HTTPS_NO_CERT_VERIF)
-  WiFiClientSecure client;
-  client.setInsecure();
-#elif defined(USE_HTTPS_WITH_CERT_VERIF)
-  WiFiClientSecure client;
-  client.setCACert(cert_Sectigo_RSA_Domain_Validation_Secure_Server_CA);
-#endif
-  int rxStatus = getOWMonecall(client, owm_onecall);
-  if (rxStatus != HTTP_CODE_OK)
-  {
-    killWiFi();
-    statusStr = "One Call " + cfg.owmOnecallVersion() + " API";
-    tmpStr = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
-    {
-      Display disp;
-      ErrorScreenWidget w(wi_cloud_down_196x196, statusStr, tmpStr);
-      do { w.draw(disp); } while (disp.nextPage());
-    }
-    beginDeepSleep(startTime, &timeInfo);
-  }
-  rxStatus = getOWMairpollution(client, owm_air_pollution);
-  if (rxStatus != HTTP_CODE_OK)
-  {
-    killWiFi();
-    statusStr = "Air Pollution API";
-    tmpStr = String(rxStatus, DEC) + ": " + getHttpResponsePhrase(rxStatus);
-    {
-      Display disp;
-      ErrorScreenWidget w(wi_cloud_down_196x196, statusStr, tmpStr);
-      do { w.draw(disp); } while (disp.nextPage());
-    }
-    beginDeepSleep(startTime, &timeInfo);
-  }
-  killWiFi(); // WiFi no longer needed
-
-  #if INTUITIVE_MIN_MAX_TEMPERATURES
-  // Compute intuitive min/max temperatures for forecasts
-  // - Min: overnight low from 4pm to next day's sunrise
-  // - Max: daytime high from sunrise to midnight
-  computeIntuitiveMinMax(owm_onecall);
-  #endif
-
-  float inTemp     = NAN;
-  float inHumidity = NAN;
-
-  // Indoor temperature/humidity. Board injects either a Bme280Sensor
-  // (firebeetle) or a NullSensor (Xiao S3 / EE04). On NoSensor the
-  // status bar stays clean; failures show "BME NOT_FOUND" or
-  // "BME READ_FAILED".
   Serial.print(String(TXT_READING_FROM) + " indoor sensor... ");
   switch (board.indoorSensor().read(inTemp, inHumidity))
   {
@@ -337,46 +376,41 @@ void setup()
       Serial.println(statusStr);
       break;
   }
+}
+
+// Builds the widget layout and drives a full display refresh.
+static void renderDisplay(WeatherFetchResult& data, uint32_t batteryVoltage,
+                          float inTemp, float inHumidity, const String& statusStr)
+{
+  const Config& cfg = Config::instance();
 
   String refreshTimeStr;
-  getRefreshTimeStr(refreshTimeStr, timeConfigured, &timeInfo);
+  getRefreshTimeStr(refreshTimeStr, data.timeConfigured, &data.timeInfo);
   String dateStr;
-  getDateStr(dateStr, &timeInfo);
+  getDateStr(dateStr, &data.timeInfo);
 
-  // RENDER FULL REFRESH via Layout
-  {
-    CurrentConditionsWidget w_current(owm_onecall.current, owm_onecall.daily[0],
-                                      owm_air_pollution, inTemp, inHumidity);
-    ForecastWidget          w_forecast(owm_onecall.daily, timeInfo);
-    LocationDateWidget      w_locdate(cfg.cityString(), dateStr);
-    OutlookGraphWidget      w_outlook(owm_onecall.hourly, timeInfo);
+  CurrentConditionsWidget w_current(owm_onecall.current, owm_onecall.daily[0],
+                                    owm_air_pollution, inTemp, inHumidity);
+  ForecastWidget          w_forecast(owm_onecall.daily, data.timeInfo);
+  LocationDateWidget      w_locdate(cfg.cityString(), dateStr);
+  OutlookGraphWidget      w_outlook(owm_onecall.hourly, data.timeInfo);
 #if DISPLAY_ALERTS
-    AlertsWidget            w_alerts(owm_onecall.alerts, cfg.cityString(), dateStr);
+  AlertsWidget            w_alerts(owm_onecall.alerts, cfg.cityString(), dateStr);
 #endif
-    StatusBarWidget         w_status(statusStr, refreshTimeStr, wifiRSSI, batteryVoltage);
+  StatusBarWidget         w_status(statusStr, refreshTimeStr, data.wifiRSSI, batteryVoltage);
 
-    Layout layout;
-    layout.add(w_current);
-    layout.add(w_forecast);
-    layout.add(w_locdate);
-    layout.add(w_outlook);
+  Layout layout;
+  layout.add(w_current);
+  layout.add(w_forecast);
+  layout.add(w_locdate);
+  layout.add(w_outlook);
 #if DISPLAY_ALERTS
-    layout.add(w_alerts);
+  layout.add(w_alerts);
 #endif
-    layout.add(w_status);
+  layout.add(w_status);
 
-    Display disp;
-    do {
-      layout.render(disp);
-    } while (disp.nextPage());
-  } // disp dtor: hibernate + powerOff
-
-  // DEEP SLEEP
-  beginDeepSleep(startTime, &timeInfo);
-} // end setup
-
-/* This will never run
- */
-void loop()
-{
-} // end loop
+  Display disp;
+  do {
+    layout.render(disp);
+  } while (disp.nextPage());
+} // disp dtor: hibernate + powerOff
