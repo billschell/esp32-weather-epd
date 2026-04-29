@@ -55,12 +55,10 @@ public:
   // board "do you have a sensor?").
   virtual IndoorSensor& indoorSensor() = 0;
 
-  // Drive the built-in LED low and hold it across deep sleep so the
-  // board doesn't draw an extra mA via the LED. Called once in the
-  // wake cycle just after boot. Default impl uses Arduino's
-  // LED_BUILTIN macro; override per-board if the LED needs different
-  // handling (or doesn't exist).
-  virtual void disableBuiltinLed();
+  // Drive the built-in LED to its inactive state and hold it across
+  // deep sleep. LED pin and polarity differ per board, so each board
+  // implements this. Boards whose LED is off by default can no-op it.
+  virtual void disableBuiltinLed() = 0;
 
 protected:
   explicit Board(const PinMap& pins) : _pins(pins) {}

@@ -271,7 +271,7 @@
 //   level 0: basic status information, assists troubleshooting (default)
 //   level 1: increased verbosity for debugging
 //   level 2: print api responses to serial monitor
-#define DEBUG_LEVEL 0
+#define DEBUG_LEVEL 1
 
 // Pin externs are defined in src/board/{XiaoS3,Firebeetle}Board.cpp.
 // Each env compiles only its own board file (build_src_filter in

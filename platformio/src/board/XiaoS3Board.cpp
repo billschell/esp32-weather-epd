@@ -54,6 +54,11 @@ XiaoS3Board::XiaoS3Board() : Board(XIAO_S3_PINS) {}
 
 IndoorSensor& XiaoS3Board::indoorSensor() { return s_indoor_sensor; }
 
+void XiaoS3Board::disableBuiltinLed()
+{
+  // LED on GPIO21 is off by default after reset; no action needed.
+}
+
 void XiaoS3Board::prepareForUpload()
 {
   // On the XIAO ESP32-S3 with native USB CDC, entering deep sleep powers
@@ -86,17 +91,23 @@ uint32_t XiaoS3Board::readBatteryVoltage()
   pinMode(pins().bat_adc, INPUT);
   pinMode(pins().bat_adc_enable, OUTPUT);
   digitalWrite(pins().bat_adc_enable, HIGH);
+  delay(5); // allow divider to settle before first sample
 
-  // Read up to 10 times, or until we get a non-zero reading.
+  // Retry until we get a plausible reading. "Plausible" means ≥ half the
+  // critical-low threshold (3000 mV / 2 divider = 1500 mV at the ADC pin);
+  // anything lower is a transient or unsettled reading, not a real voltage.
+  // Without this guard the loop exits on the first non-zero sample, so a
+  // 10 mV glitch (USB noise, slow transistor turn-on) causes a false alert.
+  static constexpr int MIN_PLAUSIBLE_ADC_MV = 1400;
   int adc_val = 0;
   for (int i = 0; i < 10; i++)
   {
     adc_val = analogReadMilliVolts(pins().bat_adc);
-    if (adc_val > 0) break;
+    if (adc_val >= MIN_PLAUSIBLE_ADC_MV) break;
     delay(2);
   }
   digitalWrite(pins().bat_adc_enable, LOW);
-  uint32_t batteryVoltage = adc_val * 2; // 2:1 voltage divider
+  uint32_t batteryVoltage = (uint32_t)adc_val * 2; // 2:1 voltage divider
 
 #if DEBUG_LEVEL >= 1
   Serial.printf("[debug] XIAO ESP32-S3 ADC raw: %d, Battery voltage: %d mV\r\n",

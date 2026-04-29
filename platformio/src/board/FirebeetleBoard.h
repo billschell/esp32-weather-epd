@@ -8,6 +8,7 @@ class FirebeetleBoard : public Board
 public:
   FirebeetleBoard();
 
+  void disableBuiltinLed() override;
   void prepareForUpload() override;
   void powerOnDisplay() override;
   void powerOffDisplay() override;

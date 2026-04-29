@@ -8,6 +8,7 @@ class XiaoS3Board : public Board
 public:
   XiaoS3Board();
 
+  void disableBuiltinLed() override;
   void prepareForUpload() override;
   void powerOnDisplay() override;
   void powerOffDisplay() override;

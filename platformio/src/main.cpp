@@ -130,10 +130,13 @@ void beginDeepSleep(unsigned long &startTime, tm *timeInfo)
 void setup()
 {
   unsigned long startTime = millis();
+
+  Board& board = BoardFactory::instance();
+  board.disableBuiltinLed();
+
   Serial.begin(115200);
   delay(500); // give time for serial monitor to start
 
-  Board& board = BoardFactory::instance();
   board.prepareForUpload();
 
   const Config& cfg = Config::instance();
@@ -142,12 +145,6 @@ void setup()
   Serial.println("\n\nESP32 Weather EPD Starting Up...\n");
   printHeapUsage();
   #endif
-
-#if DEBUG_LEVEL >= 1
-  printHeapUsage();
-#endif
-
-  board.disableBuiltinLed();
 
   // Open namespace for read/write to non-volatile storage
   prefs.begin(NVS_NAMESPACE, false);
@@ -383,36 +380,3 @@ void setup()
 void loop()
 {
 } // end loop
-
-void i2c_scan() {
-  byte error, address;
-  int nDevices;
-  Serial.println("Scanning...");
-  nDevices = 0;
-  for(address = 1; address < 127; address++ ) {
-    Wire.beginTransmission(address);
-    error = Wire.endTransmission();
-    if (error == 0) {
-      Serial.print("I2C device found at address 0x");
-      if (address<16) {
-        Serial.print("0");
-      }
-      Serial.println(address,HEX);
-      nDevices++;
-    }
-    else if (error==4) {
-      Serial.print("Unknow error at address 0x");
-      if (address<16) {
-        Serial.print("0");
-      }
-      Serial.println(address,HEX);
-    }    
-  }
-  if (nDevices == 0) {
-    Serial.println("No I2C devices found\n");
-  }
-  else {
-    Serial.println("done\n");
-  }
-  delay(5000);          
-}

@@ -1,6 +1,7 @@
 #include "FirebeetleBoard.h"
 
 #include <Arduino.h>
+#include <driver/gpio.h>
 #include <esp_adc_cal.h>
 
 #include "../../include/config.h"
@@ -55,6 +56,14 @@ const uint8_t BME_ADDRESS                  = FIREBEETLE_PINS.bme_address;
 FirebeetleBoard::FirebeetleBoard() : Board(FIREBEETLE_PINS) {}
 
 IndoorSensor& FirebeetleBoard::indoorSensor() { return s_indoor_sensor; }
+
+void FirebeetleBoard::disableBuiltinLed()
+{
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, LOW);
+  gpio_hold_en(static_cast<gpio_num_t>(LED_BUILTIN));
+  gpio_deep_sleep_hold_en();
+}
 
 void FirebeetleBoard::prepareForUpload()
 {
