@@ -4,7 +4,10 @@
 #include <esp_system.h>
 
 #include "../../include/config.h"
+#include "../config_ui/wx_config_server.h"
+#include "../config_ui/wx_epaper_config.h"
 #include "../sensors/NullSensor.h"
+#include "render/Display.h"
 
 namespace
 {
@@ -57,6 +60,19 @@ IndoorSensor& XiaoS3Board::indoorSensor() { return s_indoor_sensor; }
 void XiaoS3Board::disableBuiltinLed()
 {
   // LED on GPIO21 is off by default after reset; no action needed.
+}
+
+void XiaoS3Board::checkConfigPortal()
+{
+  pinMode(CONFIG_TRIGGER_PIN, INPUT_PULLUP);
+  if (digitalRead(CONFIG_TRIGGER_PIN) == LOW)
+  {
+    {
+      Display disp;
+      drawConfigScreen(disp.gx(), AP_SSID, AP_IP);
+    }  // Display dtor hibernates the panel before WiFi AP claims the bus
+    runConfigPortal();   // blocking — restarts device after user saves
+  }
 }
 
 void XiaoS3Board::prepareForUpload()

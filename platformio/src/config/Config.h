@@ -22,8 +22,8 @@ public:
   static const Config& instance();
 
   // === Network ===
-  const char*   wifiSsid() const           { return _wifi_ssid; }
-  const char*   wifiPassword() const       { return _wifi_password; }
+  const char*   wifiSsid() const;
+  const char*   wifiPassword() const;
   unsigned long wifiTimeoutMs() const      { return _wifi_timeout_ms; }
   unsigned httpClientTcpTimeoutMs() const  { return _http_client_tcp_timeout_ms; }
 
@@ -71,6 +71,8 @@ private:
 
   const char*   _wifi_ssid;
   const char*   _wifi_password;
+  String        _nvs_ssid;      // NVS overlay (empty = use ENV_ fallback)
+  String        _nvs_password;
   unsigned long _wifi_timeout_ms;
   unsigned      _http_client_tcp_timeout_ms;
 

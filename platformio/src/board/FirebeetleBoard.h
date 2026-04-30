@@ -9,6 +9,7 @@ public:
   FirebeetleBoard();
 
   void disableBuiltinLed() override;
+  void checkConfigPortal() override;
   void prepareForUpload() override;
   void powerOnDisplay() override;
   void powerOffDisplay() override;

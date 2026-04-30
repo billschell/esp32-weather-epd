@@ -57,6 +57,8 @@ FirebeetleBoard::FirebeetleBoard() : Board(FIREBEETLE_PINS) {}
 
 IndoorSensor& FirebeetleBoard::indoorSensor() { return s_indoor_sensor; }
 
+void FirebeetleBoard::checkConfigPortal() { /* no config button on Firebeetle */ }
+
 void FirebeetleBoard::disableBuiltinLed()
 {
   pinMode(LED_BUILTIN, OUTPUT);

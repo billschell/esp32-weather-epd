@@ -77,6 +77,7 @@ void setup()
 
   Serial.begin(115200);
   delay(500); // give time for serial monitor to start
+  board.checkConfigPortal(); // Xiao: check GPIO5 now, before the upload window
   board.prepareForUpload();
 
 #if DEBUG_LEVEL >= 1

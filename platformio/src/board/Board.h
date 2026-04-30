@@ -60,6 +60,12 @@ public:
   // implements this. Boards whose LED is off by default can no-op it.
   virtual void disableBuiltinLed() = 0;
 
+  // Check whether the user has requested configuration mode (e.g. by
+  // holding a button at boot). If so, enter the blocking config portal
+  // and never return (device restarts after the user saves settings).
+  // Boards without a config button implement this as a no-op.
+  virtual void checkConfigPortal() = 0;
+
 protected:
   explicit Board(const PinMap& pins) : _pins(pins) {}
 

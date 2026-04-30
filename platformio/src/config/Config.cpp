@@ -1,5 +1,7 @@
 #include "Config.h"
 
+#include <Preferences.h>
+
 // ENV_* macros come from platformio.ini's sed loader (reads .env).
 // A missing .env leaves them undefined and the compile fails loudly here.
 
@@ -52,7 +54,26 @@ Config::Config()
     _low_battery_sleep_interval_min     (30),
     _very_low_battery_sleep_interval_min(120)
 {
+  // Overlay compile-time defaults with any values saved by the config portal.
+  // Keys match what wx_config_server.h writes; absent keys leave defaults intact.
+  Preferences prefs;
+  prefs.begin("wx_cfg", /*readOnly=*/true);
+  _nvs_ssid     = prefs.getString("ssid",        "");
+  _nvs_password = prefs.getString("password",    "");
+  float nvsLat  = prefs.getFloat ("latitude",    NAN);
+  float nvsLon  = prefs.getFloat ("longitude",   NAN);
+  String nvsKey = prefs.getString("owmApiKey",   "");
+  String nvsCity= prefs.getString("screenTitle", "");
+  prefs.end();
+
+  if (!isnan(nvsLat))   _lat         = String(nvsLat,  6);
+  if (!isnan(nvsLon))   _lon         = String(nvsLon,  6);
+  if (nvsKey.length())  _owm_api_key = nvsKey;
+  if (nvsCity.length()) _city_string = nvsCity;
 }
+
+const char* Config::wifiSsid()     const { return _nvs_ssid.length()     ? _nvs_ssid.c_str()     : _wifi_ssid; }
+const char* Config::wifiPassword() const { return _nvs_password.length() ? _nvs_password.c_str() : _wifi_password; }
 
 const Config& Config::instance()
 {

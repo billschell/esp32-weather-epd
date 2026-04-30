@@ -422,7 +422,7 @@ void drawCurrentConditions(Display& disp,
 //   disp->setFont(&FONT_11pt8b);
  disp->setFont(&FONT_10pt8b);
 
-  drawMultiLnString(disp, 8, 438, today.summary, LEFT, 298, 3, 20);
+  drawMultiLnString(disp, 8, 437, today.summary, LEFT, 298, 3, 20);
 #endif
 #endif // defined(DISP_BW_V2) || defined(DISP_3C_B) || defined(DISP_7C_F)
   return;
