@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t FreeMono_16pt8bBitmaps[] PROGMEM = {
   0x00, 0x5F, 0xED, 0xB6, 0x49, 0x24, 0x00, 0x1F, 0xF0, 0xF7, 0xF3, 0xF8,
   0xFC, 0x7E, 0x3F, 0x1B, 0x8C, 0xC6, 0x43, 0x00, 0x0C, 0x40, 0x66, 0x03,
@@ -840,9 +841,12 @@ const GFXglyph FreeMono_16pt8bGlyphs[] PROGMEM = {
   {  7269,  16,  24,  19,    1,  -17 },   // 0xFE 'þ'
   {  7317,  15,  24,  19,    2,  -17 } }; // 0xFF 'ÿ'
 
-const GFXfont FreeMono_16pt8b PROGMEM = {
+extern const GFXfont FreeMono_16pt8b PROGMEM = {
   (uint8_t  *)FreeMono_16pt8bBitmaps,
   (GFXglyph *)FreeMono_16pt8bGlyphs,
   0x20, 0xFF, 31 };
 
 // Approx. 8937 bytes
+#else
+extern const GFXfont FreeMono_16pt8b;
+#endif

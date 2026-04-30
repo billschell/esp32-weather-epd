@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t Poppins_Regular_24pt8bBitmaps[] PROGMEM = {
   0x00, 0x79, 0xE7, 0x9E, 0x79, 0xE7, 0x9E, 0x79, 0xE7, 0x9E, 0x79, 0xE7,
   0x9E, 0x79, 0xE7, 0x9E, 0x79, 0xE7, 0x80, 0x00, 0x00, 0x1E, 0xFF, 0xFF,
@@ -1921,9 +1922,12 @@ const GFXglyph Poppins_Regular_24pt8bGlyphs[] PROGMEM = {
   { 20037,  26,  47,  32,    4,  -34 },   // 0xFE 'þ'
   { 20190,  25,  46,  27,    1,  -33 } }; // 0xFF 'ÿ'
 
-const GFXfont Poppins_Regular_24pt8b PROGMEM = {
+extern const GFXfont Poppins_Regular_24pt8b PROGMEM = {
   (uint8_t  *)Poppins_Regular_24pt8bBitmaps,
   (GFXglyph *)Poppins_Regular_24pt8bGlyphs,
   0x20, 0xFF, 71 };
 
 // Approx. 21909 bytes
+#else
+extern const GFXfont Poppins_Regular_24pt8b;
+#endif

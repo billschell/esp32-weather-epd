@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t RobotoMono_Regular_22pt8bBitmaps[] PROGMEM = {
   0x00, 0x73, 0x9C, 0xE7, 0x39, 0xCE, 0x73, 0x9C, 0xE7, 0x39, 0xCE, 0x73,
   0x9C, 0xE7, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFD, 0xC0, 0xF0, 0xFE, 0x1F,
@@ -1329,9 +1330,12 @@ const GFXglyph RobotoMono_Regular_22pt8bGlyphs[] PROGMEM = {
   { 13018,  19,  42,  26,    4,  -32 },   // 0xFE 'þ'
   { 13118,  23,  40,  26,    1,  -30 } }; // 0xFF 'ÿ'
 
-const GFXfont RobotoMono_Regular_22pt8b PROGMEM = {
+extern const GFXfont RobotoMono_Regular_22pt8b PROGMEM = {
   (uint8_t  *)RobotoMono_Regular_22pt8bBitmaps,
   (GFXglyph *)RobotoMono_Regular_22pt8bGlyphs,
   0x20, 0xFF, 57 };
 
 // Approx. 14808 bytes
+#else
+extern const GFXfont RobotoMono_Regular_22pt8b;
+#endif

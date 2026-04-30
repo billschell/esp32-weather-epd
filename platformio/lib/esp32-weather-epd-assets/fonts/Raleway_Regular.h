@@ -1,5 +1,6 @@
 #ifndef __FONTS_RALEWAY_REGULAR_H__
 #define __FONTS_RALEWAY_REGULAR_H__
+#include <gfxfont.h>
 #include "Raleway_Regular/Raleway_Regular_10pt8b.h"
 #include "Raleway_Regular/Raleway_Regular_11pt8b.h"
 #include "Raleway_Regular/Raleway_Regular_12pt8b.h"

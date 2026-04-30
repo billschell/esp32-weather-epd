@@ -1,5 +1,6 @@
 #ifndef __FONTS_UBUNTU_R_H__
 #define __FONTS_UBUNTU_R_H__
+#include <gfxfont.h>
 #include "Ubuntu_R/Ubuntu_R_10pt8b.h"
 #include "Ubuntu_R/Ubuntu_R_11pt8b.h"
 #include "Ubuntu_R/Ubuntu_R_12pt8b.h"

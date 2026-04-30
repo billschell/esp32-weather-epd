@@ -1,5 +1,6 @@
 #ifndef __FONTS_OPENSANS_REGULAR_H__
 #define __FONTS_OPENSANS_REGULAR_H__
+#include <gfxfont.h>
 #include "OpenSans_Regular/OpenSans_Regular_10pt8b.h"
 #include "OpenSans_Regular/OpenSans_Regular_11pt8b.h"
 #include "OpenSans_Regular/OpenSans_Regular_12pt8b.h"

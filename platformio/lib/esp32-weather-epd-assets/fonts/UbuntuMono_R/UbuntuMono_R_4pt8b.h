@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t UbuntuMono_R_4pt8bBitmaps[] PROGMEM = {
   0x00, 0xE8, 0xB4, 0xBE, 0xFA, 0x7B, 0x74, 0xFD, 0x7E, 0xD9, 0xFE, 0xC0,
   0x2A, 0x44, 0x40, 0x88, 0x95, 0x00, 0x5E, 0x80, 0x5D, 0x00, 0x70, 0xC0,
@@ -271,9 +272,12 @@ const GFXglyph UbuntuMono_R_4pt8bGlyphs[] PROGMEM = {
   {   532,   3,   7,   4,    0,   -5 },   // 0xFE 'þ'
   {   535,   3,   7,   4,    0,   -5 } }; // 0xFF 'ÿ'
 
-const GFXfont UbuntuMono_R_4pt8b PROGMEM = {
+extern const GFXfont UbuntuMono_R_4pt8b PROGMEM = {
   (uint8_t  *)UbuntuMono_R_4pt8bBitmaps,
   (GFXglyph *)UbuntuMono_R_4pt8bGlyphs,
   0x20, 0xFF, 8 };
 
 // Approx. 2113 bytes
+#else
+extern const GFXfont UbuntuMono_R_4pt8b;
+#endif

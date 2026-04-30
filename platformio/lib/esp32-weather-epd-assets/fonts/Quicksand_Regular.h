@@ -1,5 +1,6 @@
 #ifndef __FONTS_QUICKSAND_REGULAR_H__
 #define __FONTS_QUICKSAND_REGULAR_H__
+#include <gfxfont.h>
 #include "Quicksand_Regular/Quicksand_Regular_10pt8b.h"
 #include "Quicksand_Regular/Quicksand_Regular_11pt8b.h"
 #include "Quicksand_Regular/Quicksand_Regular_12pt8b.h"

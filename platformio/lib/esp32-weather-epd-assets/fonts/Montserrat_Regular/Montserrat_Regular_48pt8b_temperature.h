@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t Montserrat_Regular_48pt8b_temperatureBitmaps[] PROGMEM = {
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
   0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -582,9 +583,12 @@ const GFXglyph Montserrat_Regular_48pt8b_temperatureGlyphs[] PROGMEM = {
   {  4268,   1,   1,  55,    0,    0 },   // 0xFE 'þ'
   {  4269,   1,   1,  55,    0,    0 } }; // 0xFF 'ÿ'
 
-const GFXfont Montserrat_Regular_48pt8b_temperature PROGMEM = {
+extern const GFXfont Montserrat_Regular_48pt8b_temperature PROGMEM = {
   (uint8_t  *)Montserrat_Regular_48pt8b_temperatureBitmaps,
   (GFXglyph *)Montserrat_Regular_48pt8b_temperatureGlyphs,
   0x20, 0xFF, 115 };
 
 // Approx. 5845 bytes
+#else
+extern const GFXfont Montserrat_Regular_48pt8b_temperature;
+#endif

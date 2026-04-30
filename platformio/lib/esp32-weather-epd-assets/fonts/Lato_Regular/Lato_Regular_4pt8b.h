@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t Lato_Regular_4pt8bBitmaps[] PROGMEM = {
   0x00, 0xF4, 0xF0, 0x55, 0xF6, 0xFA, 0x7A, 0x63, 0x3F, 0x40, 0xEE, 0xA5,
   0x0A, 0x55, 0x70, 0x71, 0x04, 0x1A, 0x99, 0xF0, 0xC0, 0xFE, 0xA5, 0x58,
@@ -281,9 +282,12 @@ const GFXglyph Lato_Regular_4pt8bGlyphs[] PROGMEM = {
   {   642,   3,   7,   4,    1,   -5 },   // 0xFE 'þ'
   {   645,   4,   7,   4,    0,   -5 } }; // 0xFF 'ÿ'
 
-const GFXfont Lato_Regular_4pt8b PROGMEM = {
+extern const GFXfont Lato_Regular_4pt8b PROGMEM = {
   (uint8_t  *)Lato_Regular_4pt8bBitmaps,
   (GFXglyph *)Lato_Regular_4pt8bGlyphs,
   0x20, 0xFF, 9 };
 
 // Approx. 2224 bytes
+#else
+extern const GFXfont Lato_Regular_4pt8b;
+#endif

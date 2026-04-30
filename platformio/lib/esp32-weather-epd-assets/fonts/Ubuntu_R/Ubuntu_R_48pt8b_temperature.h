@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t Ubuntu_R_48pt8b_temperatureBitmaps[] PROGMEM = {
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
   0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -536,9 +537,12 @@ const GFXglyph Ubuntu_R_48pt8b_temperatureGlyphs[] PROGMEM = {
   {  3708,   1,   1,  47,    0,    0 },   // 0xFE 'þ'
   {  3709,   1,   1,  47,    0,    0 } }; // 0xFF 'ÿ'
 
-const GFXfont Ubuntu_R_48pt8b_temperature PROGMEM = {
+extern const GFXfont Ubuntu_R_48pt8b_temperature PROGMEM = {
   (uint8_t  *)Ubuntu_R_48pt8b_temperatureBitmaps,
   (GFXglyph *)Ubuntu_R_48pt8b_temperatureGlyphs,
   0x20, 0xFF, 108 };
 
 // Approx. 5285 bytes
+#else
+extern const GFXfont Ubuntu_R_48pt8b_temperature;
+#endif

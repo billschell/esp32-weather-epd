@@ -1,5 +1,6 @@
 #ifndef __FONTS_UBUNTUMONO_R_H__
 #define __FONTS_UBUNTUMONO_R_H__
+#include <gfxfont.h>
 #include "UbuntuMono_R/UbuntuMono_R_10pt8b.h"
 #include "UbuntuMono_R/UbuntuMono_R_11pt8b.h"
 #include "UbuntuMono_R/UbuntuMono_R_12pt8b.h"

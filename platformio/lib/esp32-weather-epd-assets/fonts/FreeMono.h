@@ -1,5 +1,6 @@
 #ifndef __FONTS_FREEMONO_H__
 #define __FONTS_FREEMONO_H__
+#include <gfxfont.h>
 #include "FreeMono/FreeMono_10pt8b.h"
 #include "FreeMono/FreeMono_11pt8b.h"
 #include "FreeMono/FreeMono_12pt8b.h"

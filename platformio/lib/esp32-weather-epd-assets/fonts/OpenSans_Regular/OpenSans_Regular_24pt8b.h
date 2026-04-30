@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t OpenSans_Regular_24pt8bBitmaps[] PROGMEM = {
   0x00, 0x7D, 0xE7, 0x9E, 0x79, 0xE7, 0x9E, 0x79, 0xE7, 0x9E, 0x78, 0xE3,
   0x8E, 0x38, 0xE3, 0x8E, 0x38, 0xE3, 0x8C, 0x00, 0x00, 0x00, 0x79, 0xFF,
@@ -1594,9 +1595,12 @@ const GFXglyph OpenSans_Regular_24pt8bGlyphs[] PROGMEM = {
   { 16143,  22,  47,  29,    4,  -35 },   // 0xFE 'þ'
   { 16273,  24,  45,  24,    0,  -33 } }; // 0xFF 'ÿ'
 
-const GFXfont OpenSans_Regular_24pt8b PROGMEM = {
+extern const GFXfont OpenSans_Regular_24pt8b PROGMEM = {
   (uint8_t  *)OpenSans_Regular_24pt8bBitmaps,
   (GFXglyph *)OpenSans_Regular_24pt8bGlyphs,
   0x20, 0xFF, 64 };
 
 // Approx. 17983 bytes
+#else
+extern const GFXfont OpenSans_Regular_24pt8b;
+#endif

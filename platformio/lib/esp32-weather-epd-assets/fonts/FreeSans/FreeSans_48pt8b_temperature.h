@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t FreeSans_48pt8b_temperatureBitmaps[] PROGMEM = {
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
   0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -559,9 +560,12 @@ const GFXglyph FreeSans_48pt8b_temperatureGlyphs[] PROGMEM = {
   {  3984,   1,   1,  75,    0,    0 },   // 0xFE 'þ'
   {  3985,   1,   1,  75,    0,    0 } }; // 0xFF 'ÿ'
 
-const GFXfont FreeSans_48pt8b_temperature PROGMEM = {
+extern const GFXfont FreeSans_48pt8b_temperature PROGMEM = {
   (uint8_t  *)FreeSans_48pt8b_temperatureBitmaps,
   (GFXglyph *)FreeSans_48pt8b_temperatureGlyphs,
   0x20, 0xFF, 113 };
 
 // Approx. 5561 bytes
+#else
+extern const GFXfont FreeSans_48pt8b_temperature;
+#endif

@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t Roboto_Regular_48pt8b_temperatureBitmaps[] PROGMEM = {
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
   0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -549,9 +550,12 @@ const GFXglyph Roboto_Regular_48pt8b_temperatureGlyphs[] PROGMEM = {
   {  3868,   1,   1,  42,    0,    0 },   // 0xFE 'þ'
   {  3869,   1,   1,  42,    0,    0 } }; // 0xFF 'ÿ'
 
-const GFXfont Roboto_Regular_48pt8b_temperature PROGMEM = {
+extern const GFXfont Roboto_Regular_48pt8b_temperature PROGMEM = {
   (uint8_t  *)Roboto_Regular_48pt8b_temperatureBitmaps,
   (GFXglyph *)Roboto_Regular_48pt8b_temperatureGlyphs,
   0x20, 0xFF, 110 };
 
 // Approx. 5445 bytes
+#else
+extern const GFXfont Roboto_Regular_48pt8b_temperature;
+#endif

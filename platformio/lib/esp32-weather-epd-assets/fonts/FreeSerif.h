@@ -1,5 +1,6 @@
 #ifndef __FONTS_FREESERIF_H__
 #define __FONTS_FREESERIF_H__
+#include <gfxfont.h>
 #include "FreeSerif/FreeSerif_10pt8b.h"
 #include "FreeSerif/FreeSerif_11pt8b.h"
 #include "FreeSerif/FreeSerif_12pt8b.h"

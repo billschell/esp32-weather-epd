@@ -1,5 +1,6 @@
 #ifndef __FONTS_ROBOTOSLAB_REGULAR_H__
 #define __FONTS_ROBOTOSLAB_REGULAR_H__
+#include <gfxfont.h>
 #include "RobotoSlab_Regular/RobotoSlab_Regular_10pt8b.h"
 #include "RobotoSlab_Regular/RobotoSlab_Regular_11pt8b.h"
 #include "RobotoSlab_Regular/RobotoSlab_Regular_12pt8b.h"

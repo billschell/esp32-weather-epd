@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t FreeSerif_24pt8bBitmaps[] PROGMEM = {
   0x00, 0x77, 0xFF, 0xFF, 0xFF, 0xFF, 0x7B, 0x9C, 0xE7, 0x39, 0xCE, 0x31,
   0x08, 0x42, 0x10, 0x80, 0x00, 0x00, 0xEF, 0xFF, 0xEE, 0x70, 0x7F, 0x0F,
@@ -1909,9 +1910,12 @@ const GFXglyph FreeSerif_24pt8bGlyphs[] PROGMEM = {
   { 19964,  22,  43,  24,    0,  -32 },   // 0xFE 'þ'
   { 20083,  22,  39,  22,    0,  -28 } }; // 0xFF 'ÿ'
 
-const GFXfont FreeSerif_24pt8b PROGMEM = {
+extern const GFXfont FreeSerif_24pt8b PROGMEM = {
   (uint8_t  *)FreeSerif_24pt8bBitmaps,
   (GFXglyph *)FreeSerif_24pt8bGlyphs,
   0x20, 0xFF, 56 };
 
 // Approx. 21766 bytes
+#else
+extern const GFXfont FreeSerif_24pt8b;
+#endif

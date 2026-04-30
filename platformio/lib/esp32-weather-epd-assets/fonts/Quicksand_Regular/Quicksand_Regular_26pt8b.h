@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t Quicksand_Regular_26pt8bBitmaps[] PROGMEM = {
   0x00, 0x4E, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0x66, 0x66,
   0x66, 0x66, 0x00, 0x00, 0x0E, 0xFF, 0xFE, 0x18, 0x0E, 0x78, 0x3D, 0xE0,
@@ -2088,9 +2089,12 @@ const GFXglyph Quicksand_Regular_26pt8bGlyphs[] PROGMEM = {
   { 22076,  24,  48,  31,    4,  -37 },   // 0xFE 'þ'
   { 22220,  21,  45,  29,    4,  -34 } }; // 0xFF 'ÿ'
 
-const GFXfont Quicksand_Regular_26pt8b PROGMEM = {
+extern const GFXfont Quicksand_Regular_26pt8b PROGMEM = {
   (uint8_t  *)Quicksand_Regular_26pt8bBitmaps,
   (GFXglyph *)Quicksand_Regular_26pt8bGlyphs,
   0x20, 0xFF, 64 };
 
 // Approx. 23914 bytes
+#else
+extern const GFXfont Quicksand_Regular_26pt8b;
+#endif

@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t Montserrat_Regular_14pt8bBitmaps[] PROGMEM = {
   0x00, 0xFF, 0xB6, 0xDB, 0x49, 0x24, 0x00, 0x5F, 0x80, 0xC7, 0x8F, 0x1E,
   0x3C, 0x78, 0xF1, 0x80, 0x06, 0x0C, 0x03, 0x06, 0x01, 0x83, 0x00, 0x81,
@@ -823,9 +824,12 @@ const GFXglyph Montserrat_Regular_14pt8bGlyphs[] PROGMEM = {
   {  7065,  14,  25,  19,    3,  -19 },   // 0xFE 'þ'
   {  7109,  16,  25,  15,   -1,  -19 } }; // 0xFF 'ÿ'
 
-const GFXfont Montserrat_Regular_14pt8b PROGMEM = {
+extern const GFXfont Montserrat_Regular_14pt8b PROGMEM = {
   (uint8_t  *)Montserrat_Regular_14pt8bBitmaps,
   (GFXglyph *)Montserrat_Regular_14pt8bGlyphs,
   0x20, 0xFF, 33 };
 
 // Approx. 8734 bytes
+#else
+extern const GFXfont Montserrat_Regular_14pt8b;
+#endif

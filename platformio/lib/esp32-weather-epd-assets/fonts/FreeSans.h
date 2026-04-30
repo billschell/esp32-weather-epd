@@ -1,5 +1,6 @@
 #ifndef __FONTS_FREESANS_H__
 #define __FONTS_FREESANS_H__
+#include <gfxfont.h>
 #include "FreeSans/FreeSans_10pt8b.h"
 #include "FreeSans/FreeSans_11pt8b.h"
 #include "FreeSans/FreeSans_12pt8b.h"

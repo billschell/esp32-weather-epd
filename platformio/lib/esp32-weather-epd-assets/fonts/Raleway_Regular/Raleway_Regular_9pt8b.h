@@ -1,3 +1,4 @@
+#ifdef FONT_HEADER_IMPL
 const uint8_t Raleway_Regular_9pt8bBitmaps[] PROGMEM = {
   0x00, 0xFF, 0x98, 0xB6, 0x80, 0x08, 0x81, 0x10, 0x42, 0x08, 0x4F, 0xFE,
   0x22, 0x08, 0x41, 0x18, 0xFF, 0xC4, 0x41, 0x08, 0x21, 0x04, 0x40, 0x08,
@@ -472,9 +473,12 @@ const GFXglyph Raleway_Regular_9pt8bGlyphs[] PROGMEM = {
   {  2904,   9,  17,  11,    1,  -12 },   // 0xFE 'þ'
   {  2924,   9,  17,  10,    0,  -12 } }; // 0xFF 'ÿ'
 
-const GFXfont Raleway_Regular_9pt8b PROGMEM = {
+extern const GFXfont Raleway_Regular_9pt8b PROGMEM = {
   (uint8_t  *)Raleway_Regular_9pt8bBitmaps,
   (GFXglyph *)Raleway_Regular_9pt8bGlyphs,
   0x20, 0xFF, 21 };
 
 // Approx. 4519 bytes
+#else
+extern const GFXfont Raleway_Regular_9pt8b;
+#endif
