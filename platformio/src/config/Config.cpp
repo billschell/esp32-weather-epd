@@ -31,7 +31,7 @@ Config::Config()
     _date_format                        ("%a, %B %e"),     // Sat, January 1
     _refresh_time_format                ("%x %H:%M"),
     _ntp_server_1                       ("pool.ntp.org"),
-    _ntp_server_2                       ("time.nist.gov"),
+    _ntp_server_2                       ("time.google.com"),
     _ntp_timeout_ms                     (20000),
 
     // Wake interval in minutes. Aligned to nearest minute boundary, must
